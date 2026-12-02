@@ -366,6 +366,105 @@ def camera(cam: str):
     return Response(b, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
+# ---------- raw access: renter drives the bench, billed per minute ----------
+SESSIONS = {}
+
+
+class SessIn(BaseModel):
+    bench: str
+    minutes: int = 30
+
+
+class MoveIn(BaseModel):
+    src: str = ""
+    dst: str = ""
+    home: bool = False
+
+
+class RuleIn(BaseModel):
+    rule: str = ""
+
+
+def sess(sid):
+    s = SESSIONS.get(sid)
+    if not s: raise HTTPException(404, "no such session")
+    if s["ended"]: raise HTTPException(409, "session ended")
+    return s
+
+
+def slog(s, kind, text, **kw):
+    s["log"].insert(0, {"t": time.time(), "kind": kind, "text": text, **kw})
+
+
+@app.post("/api/sessions")
+def new_session(r: SessIn):
+    bench = next((b for b in BENCHES if b["id"] == r.bench), None)
+    if not bench: raise HTTPException(404, "unknown bench")
+    sid = uuid.uuid4().hex[:6]
+    s = {"id": sid, "bench": r.bench, "minutes": max(5, min(r.minutes, 240)), "started": time.time(), "ended": False,
+         "per_min": round(bench["price"] / 2, 2), "key": "cb_live_" + uuid.uuid4().hex[:20], "log": [], "slots": SLOT_DESC}
+    SESSIONS[sid] = s
+    slog(s, "info", f"Session started on {r.bench}. Station: {'live' if station_health() else 'simulated'}.")
+    return s
+
+
+@app.get("/api/sessions/{sid}")
+def get_session(sid: str):
+    s = SESSIONS.get(sid)
+    if not s: raise HTTPException(404)
+    used = (time.time() - s["started"]) / 60
+    return {**s, "used_min": round(used, 1), "cost": round(used * s["per_min"], 2)}
+
+
+@app.post("/api/sessions/{sid}/move")
+def sess_move(sid: str, m: MoveIn):
+    s = sess(sid); live = bool(station_health())
+    try:
+        if m.home:
+            if live: station("POST", "/home", timeout=60)
+            else: time.sleep(1)
+            slog(s, "move", "Arm to home")
+        else:
+            if m.src not in SLOT_DESC or m.dst not in SLOT_DESC or m.src == m.dst: raise HTTPException(422, "pick two different named positions")
+            pick_place(live, m.src, m.dst)
+            slog(s, "move", f"Pick at {m.src} ({SLOT_DESC[m.src]}), place at {m.dst} ({SLOT_DESC[m.dst]})")
+    except HTTPException: raise
+    except Exception as e:
+        slog(s, "error", f"Station error: {str(e)[:160]}"); raise HTTPException(502, str(e)[:160])
+    return {"ok": True}
+
+
+@app.post("/api/sessions/{sid}/judge")
+def sess_judge(sid: str, r: RuleIn):
+    s = sess(sid)
+    frames = {c: snap(c) for c in ("top", "wrist")}
+    spec = {"name": "Raw session check", "success_rule": r.rule or "The cube rests fully inside the bowl.", "target_slot": TARGET}
+    v = judge(spec, frames, None)
+    slog(s, "judge", v.get("reason", ""), verdict=v)
+    return v
+
+
+@app.post("/api/sessions/{sid}/operator")
+def sess_operator(sid: str):
+    s = sess(sid)
+    slog(s, "operator", "Operator reset requested. An operator will return the cube to the start pad.")
+    return {"ok": True}
+
+
+@app.post("/api/sessions/{sid}/end")
+def sess_end(sid: str):
+    s = sess(sid); s["ended"] = True
+    used = (time.time() - s["started"]) / 60
+    slog(s, "info", f"Session ended after {used:.1f} min, ${used * s['per_min']:.2f}.")
+    return {"ok": True}
+
+
+@app.post("/api/estop")
+def estop():
+    try: station("POST", "/estop", timeout=5); return {"ok": True}
+    except Exception as e: return {"ok": False, "note": f"station: {str(e)[:120]}"}
+
+
 @app.get("/api/status")
 def status():
     h = station_health()

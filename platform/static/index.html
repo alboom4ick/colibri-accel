@@ -37,7 +37,7 @@ button.card{cursor:pointer}button.card:hover,button.card:focus-visible{border-co
 .btn.p{background:var(--rose);border-color:var(--rose);color:#2a0d16}
 .btn:disabled{opacity:.5;cursor:default}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-textarea,input[type=text],input[type=number]{font:16px Inter,sans-serif;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink)}
+textarea,select,input[type=text],input[type=number]{font:16px Inter,sans-serif;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink)}
 textarea{min-height:70px;resize:vertical}
 label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -82,16 +82,18 @@ label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = async (p, o) => { const r = await fetch(p, o && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(o)}); if (!r.ok) throw new Error(await r.text()); return r.json(); };
-const S = {step:0, benches:[], tasks:[], bench:null, filter:'All', taskText:'', spec:null, model:'lerobot/act_ned2_cube_bowl', where:'nebius', trials:10, run:null, status:null};
-const STEPS = ['Robot','Task','Model','Review','Live run','Report'];
+const S = {step:0, mode:'managed', session:null, benches:[], tasks:[], bench:null, filter:'All', taskText:'', spec:null, model:'lerobot/act_ned2_cube_bowl', where:'nebius', trials:10, run:null, status:null};
+const FLOW = {managed:['Robot','Mode','Task','Model','Review','Live run','Report'], raw:['Robot','Mode','Raw session']};
+const flow = () => FLOW[S.mode];
+const cur = () => flow()[S.step];
 
 const pills = () => { const s = S.status; if (!s) return;
   $('#pills').innerHTML = `<span class="pill ${s.station==='live'?'on':''}">Station: ${esc(s.station)}</span>
   <span class="pill ${s.nemotron?'on':''}">Judge: ${s.nemotron ? 'NVIDIA Nemotron · Nebius Token Factory' : 'mock (no API key)'}</span>`; };
-const steps = () => { $('#steps').innerHTML = STEPS.map((n,i) => `<span class="${i===S.step?'cur':''}">${n}</span>`).join(''); };
-const go = n => { S.step = n; render(); };
+const steps = () => { $('#steps').innerHTML = flow().map((n,i) => `<span class="${i===S.step?'cur':''}">${n}</span>`).join(''); };
+const go = name => { S.step = Math.max(0, flow().indexOf(name)); render(); };
 
-function render(){ steps(); pills(); [vBench,vTask,vModel,vReview,vLive,vReport][S.step](); }
+function render(){ steps(); pills(); ({'Robot':vBench,'Mode':vMode,'Task':vTask,'Model':vModel,'Review':vReview,'Live run':vLive,'Report':vReport,'Raw session':vRaw})[cur()](); }
 
 function vBench(){
   const arms = ['All', ...new Set(S.benches.map(b=>b.arm))];
@@ -106,7 +108,7 @@ function vBench(){
   <div class="bar"><button class="btn p" id="next" ${S.bench?'':'disabled'}>Continue with ${S.bench?esc(S.bench.id):'a bench'}</button></div>`;
   document.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{S.filter=e.dataset.f; render();});
   document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{S.bench=S.benches.find(b=>b.id===e.dataset.b); render();});
-  $('#next').onclick=()=>go(1);
+  $('#next').onclick=()=>go('Mode');
 }
 
 function vTask(){
@@ -128,7 +130,7 @@ function vTask(){
   $('#parse').onclick=async()=>{ S.taskText=$('#tt').value.trim(); if(!S.taskText) return; $('#parse').disabled=true; $('#parse').textContent='Nemotron is reading the task…';
     try{ S.spec = await api('/api/task/parse',{text:S.taskText}); }catch(e){ alert(e.message); } render(); };
   if ($('#rule')) $('#rule').oninput=e=>{S.spec.success_rule=e.target.value;};
-  $('#back').onclick=()=>go(0); $('#next').onclick=()=>go(2);
+  $('#back').onclick=()=>go('Mode'); $('#next').onclick=()=>go('Model');
 }
 
 function vModel(){
@@ -146,7 +148,7 @@ function vModel(){
     </div></div></div>
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">Review</button></div>`;
   document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{S.model=$('#mdl').value; S.trials=+$('#nt').value; S.where=e.dataset.w; render();});
-  $('#back').onclick=()=>go(1); $('#next').onclick=()=>{S.model=$('#mdl').value.trim()||S.model; S.trials=Math.max(1,Math.min(50,+$('#nt').value||10)); go(3);};
+  $('#back').onclick=()=>go('Task'); $('#next').onclick=()=>{S.model=$('#mdl').value.trim()||S.model; S.trials=Math.max(1,Math.min(50,+$('#nt').value||10)); go('Review');};
 }
 
 function vReview(){
@@ -157,8 +159,68 @@ function vReview(){
     <dt>Model</dt><dd>${esc(S.model)} · ${S.where==='nebius'?'Nebius GPU':'your server'}</dd>
     <dt>Trials</dt><dd>${S.trials} × ${esc(S.spec.time_limit_s)} s</dd><dt>Estimate</dt><dd>about ${mins} min · $${cost}</dd></dl></div>
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="start">Start run</button><button class="btn" disabled>Schedule for tonight</button></div>`;
-  $('#back').onclick=()=>go(2);
-  $('#start').onclick=async()=>{ $('#start').disabled=true; const {id}=await api('/api/runs',{bench:S.bench.id,model:S.model,trials:S.trials,spec:S.spec}); S.run={id,trials:[]}; go(4); poll(); };
+  $('#back').onclick=()=>go('Model');
+  $('#start').onclick=async()=>{ $('#start').disabled=true; const {id}=await api('/api/runs',{bench:S.bench.id,model:S.model,trials:S.trials,spec:S.spec}); S.run={id,trials:[]}; go('Live run'); poll(); };
+}
+
+function vMode(){
+  const m=[['managed','Managed run','You send a model and a task. We set up the scene, run every trial, judge it with Nemotron, reset between trials and send a report.',`$${S.bench.price} per trial`],
+           ['raw','Raw access','You drive the bench yourself for a booked time: live cameras, an API key, named moves, e-stop. Ask Nemotron to check the scene or an operator to reset whenever you want.',`$${(S.bench.price/2).toFixed(2)} per minute`]];
+  $('#view').innerHTML=`<h2>How do you want to use ${esc(S.bench.id)}?</h2><p class="sub">Same bench, same safety box. Pick who drives.</p>
+  <div class="grid">${m.map(([k,n,d,p])=>`<button class="card ${S.mode===k?'sel':''}" data-m="${k}"><div class="row"><h3>${n}</h3><b class="small">${p}</b></div><p class="small muted" style="margin:8px 0 0">${d}</p></button>`).join('')}</div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">${S.mode==='raw'?'Book raw access':'Continue to task'}</button></div>`;
+  document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m; S.step=1; render();});
+  $('#back').onclick=()=>go('Robot');
+  $('#next').onclick=()=>go(S.mode==='raw'?'Raw session':'Task');
+}
+
+function camHTML(){ return S.status?.station==='live'
+  ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
+  : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; }
+
+let rawTimer=null;
+async function vRaw(){
+  if(!S.session){
+    $('#view').innerHTML=`<h2>Book raw access on ${esc(S.bench.id)}</h2><p class="sub">You control the arm through named moves; the safety box enforces limits and the e-stop.</p>
+    <div class="card spec" style="max-width:560px"><label for="mins">Minutes<input type="number" id="mins" min="5" max="240" value="30"></label>
+    <div class="small muted" style="margin-top:10px">Billed per minute used, $${(S.bench.price/2).toFixed(2)}/min. Operator resets included.</div></div>
+    <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="book">Start session</button></div>`;
+    $('#back').onclick=()=>go('Mode');
+    $('#book').onclick=async()=>{ $('#book').disabled=true; S.session=await api('/api/sessions',{bench:S.bench.id,minutes:+$('#mins').value||30}); vRaw(); };
+    return;
+  }
+  const s=S.session, slots=Object.entries(s.slots||{});
+  const opts=sel=>slots.map(([k,d])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(k)} · ${esc(d)}</option>`).join('');
+  $('#view').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+    <div><h2>Raw session · ${esc(s.bench)}</h2><div class="muted small" id="meter"></div></div>
+    <div class="bar" style="margin:0"><button class="btn" id="estop">E-stop</button><button class="btn" id="end">End session</button></div></div>
+  <div class="two" style="margin-top:14px"><div><div class="cam" id="cam"></div>
+    <div class="card" style="margin-top:12px"><h3>API access</h3><div class="small muted" style="margin:6px 0">Drive the bench from your own code with the same moves as below.</div>
+<pre style="background:var(--deep);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;margin:0">curl -X POST https://api.colibri.dev/v1/sessions/${esc(s.id)}/move \\
+  -H "Authorization: Bearer ${esc(s.key.slice(0,12))}…" \\
+  -d '{"src":"A1","dst":"A2"}'</pre></div></div>
+  <div style="display:grid;gap:12px">
+    <div class="card"><h3>Move</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <label for="src">Pick at<select id="src" class="sel">${opts('A1')}</select></label><label for="dst">Place at<select id="dst" class="sel">${opts('A2')}</select></label></div>
+      <div class="bar" style="margin-top:10px"><button class="btn p" id="mv">Pick and place</button><button class="btn" id="home">Home</button></div></div>
+    <div class="card"><h3>Check the scene with Nemotron</h3><label for="rule" style="margin-top:8px">Rule<input type="text" id="rule" value="The cube rests fully inside the bowl."></label>
+      <div class="bar" style="margin-top:10px"><button class="btn p" id="jd">Judge now</button><button class="btn" id="op">Request operator reset</button></div><div id="jv" class="small" style="margin-top:8px"></div></div>
+    <div class="card"><h3>Session log</h3><ul class="trials" id="slog" style="max-height:260px"></ul></div>
+  </div></div>`;
+  const act=async(btn,fn)=>{ btn.disabled=true; try{ await fn(); }catch(e){ $('#jv').textContent=e.message.slice(0,200); } btn.disabled=false; refresh(); };
+  $('#mv').onclick=()=>act($('#mv'),()=>api(`/api/sessions/${s.id}/move`,{src:$('#src').value,dst:$('#dst').value}));
+  $('#home').onclick=()=>act($('#home'),()=>api(`/api/sessions/${s.id}/move`,{home:true}));
+  $('#jd').onclick=()=>act($('#jd'),async()=>{ $('#jv').textContent='Nemotron is looking…'; const v=await api(`/api/sessions/${s.id}/judge`,{rule:$('#rule').value});
+    $('#jv').innerHTML=`<b class="${v.success?'ok':'bad'}">${v.success?'✓ rule met':'✗ rule not met'}</b> ${esc(v.reason)}<div class="muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''}</div>`; });
+  $('#op').onclick=()=>act($('#op'),()=>api(`/api/sessions/${s.id}/operator`,{}));
+  $('#estop').onclick=()=>api('/api/estop',{}).then(r=>{ $('#jv').textContent=r.ok?'E-stop engaged.':'E-stop sent (station simulated).'; });
+  $('#end').onclick=async()=>{ await api(`/api/sessions/${s.id}/end`,{}); await refresh(); clearInterval(rawTimer); rawTimer=null; $('#end').disabled=true; };
+  const refresh=async()=>{ try{ const d=await fetch(`/api/sessions/${s.id}`).then(r=>r.json()); S.session=d;
+    $('#meter').textContent=`${d.used_min} of ${d.minutes} min used · $${d.cost.toFixed(2)} so far${d.ended?' · ended':''}`;
+    $('#slog').innerHTML=d.log.map(l=>`<li style="grid-template-columns:70px 1fr"><span class="muted small">${new Date(l.t*1000).toLocaleTimeString()}</span><span>${esc(l.text)}</span></li>`).join(''); }catch(e){} };
+  const drawCam=()=>{ const c=$('#cam'); if(c) c.innerHTML=camHTML(); };
+  drawCam(); refresh(); clearInterval(rawTimer);
+  rawTimer=setInterval(()=>{ if(cur()!=='Raw session'){clearInterval(rawTimer);rawTimer=null;return;} drawCam(); refresh(); }, 1500);
 }
 
 let camTimer=null;
@@ -205,15 +267,15 @@ function vReport(){
     return `<div class="thumb">${(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
     <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}</div></div>`;}).join('')}</div>
   <div class="bar"><button class="btn p" id="again">New run</button></div>`;
-  $('#again').onclick=()=>{S.run=null; go(0);};
+  $('#again').onclick=()=>{S.run=null; go('Robot');};
 }
 
 function wilson(k,n,z=1.96){ if(!n) return [0,0]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [Math.max(0,c-h),Math.min(1,c+h)]; }
 
 async function poll(){
   try{ S.run = await api(`/api/runs/${S.run.id}`); }catch(e){}
-  if(S.run.done){ go(5); return; }
-  if(S.step===4) vLive();
+  if(S.run.done){ go('Report'); return; }
+  if(cur()==='Live run') vLive();
   setTimeout(poll, 800);
 }
 

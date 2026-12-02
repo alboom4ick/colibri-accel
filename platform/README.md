@@ -3,6 +3,10 @@
 Renters pick a robot bench, describe a task, connect their model and run N trials on a real arm.
 Everything around one run is staged (other benches, prices, payments); the run itself is real.
 
+Two modes after picking a robot:
+- **Managed run**: we set up, run N trials, judge each with Nemotron, reset and report. Billed per trial.
+- **Raw access**: the renter drives the bench for a booked time (live camera, API key, named pick-and-place moves, e-stop), can ask Nemotron to check the scene against any rule, and can request an operator reset. Billed per minute.
+
 ## Run it
 
 ```bash

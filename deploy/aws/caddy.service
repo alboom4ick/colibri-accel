@@ -1,0 +1,13 @@
+[Unit]
+Description=Caddy HTTPS reverse proxy for Colibri (automatic Let's Encrypt certificate)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=HOME=/var/lib/caddy XDG_DATA_HOME=/var/lib/caddy XDG_CONFIG_HOME=/var/lib/caddy
+ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

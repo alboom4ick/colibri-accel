@@ -11,3 +11,4 @@ chown -R ec2-user:ec2-user /opt/colibri
 cp /opt/colibri/deploy/aws/colibri.service /etc/systemd/system/colibri.service
 systemctl daemon-reload
 systemctl enable --now colibri
+bash /opt/colibri/deploy/aws/setup_https.sh

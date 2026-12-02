@@ -358,13 +358,18 @@ def sop_check_trial(spec, seq, act, verdict=None):
     if nemotron_on() and CFG["vl"] and pick:
         content = [{"type": "text", "text": sop_review.user_prompt(sop, len(pick))}] + [
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b).decode()}} for b in pick]
-        try:
-            txt, lat, _ = nb([{"role": "system", "content": sop_review.SYSTEM}, {"role": "user", "content": content}], CFG["vl"], 4000)
-            labels = parse_json(txt).get("labels") or []
-            observed = [n for n in (sop_review.number(l) for l in labels) if n]
-            out.update(by="nemotron", model=CFG["vl"], latency=lat, frames=len(pick), labels=observed)
-        except Exception as e:
-            out["note"] = f"nemotron error: {str(e)[:120]}"
+        for _ in range(2):                                # one retry: the VL call occasionally returns no JSON
+            try:
+                txt, lat, _ = nb([{"role": "system", "content": sop_review.SYSTEM}, {"role": "user", "content": content}], CFG["vl"], 4000)
+                labels = parse_json(txt).get("labels") or []
+                observed = [n for n in (sop_review.number(l) for l in labels) if n] or None
+                if observed:
+                    out.update(by="nemotron", model=CFG["vl"], latency=lat, frames=len(pick), labels=observed); break
+            except Exception as e:
+                out["note"] = f"nemotron error: {str(e)[:120]}"
+    if observed is None and act is None:                  # recorded episode: never show made-up labels
+        out.update(by="unavailable", unavailable=True, steps=[], failed_step=None, missing_detected=[], misordered_detected=[])
+        return out
     if observed is None: observed = sop_review.mock_observed(act[0] if act else "")
     out.update(sop_review.check(sop, observed))
     if verdict and verdict.get("success") and out["missing_detected"]:

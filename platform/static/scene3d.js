@@ -62,7 +62,7 @@ export function mount(el, layout, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W(), H()); renderer.shadowMap.enabled = true;
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, W() / H(), 1, 1000); camera.position.set(0, 74, 70);
+  const camera = new THREE.PerspectiveCamera(30, W() / H(), 1, 1000); camera.position.set(0, 60, 58);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 3, -1); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = 1.2; controls.minDistance = 70; controls.maxDistance = 140;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2a1a31, 1.1));

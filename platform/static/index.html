@@ -3,218 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colibri · robot benches</title>
+<title>Colibri · Robot benches</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#170d1b;--ink:#f7eef5;--mute:#bba9c6;--faint:#8c7a99;--rose:#ff8fa3;--rose2:#ffa3b4;--rose-ink:#2a0d16;--dusk:#8f7aa8;--panel:#21142a;--panel2:#291a32;--deep:#120914;--line:rgba(247,238,245,.09);--line2:rgba(247,238,245,.16);--ok:#8fe3b0;--ease:cubic-bezier(.2,.7,.2,1);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--ring:0 0 0 3px rgba(255,143,163,.28)}
+:root{
+  --bg:#150b18;--panel:#1d1122;--panel2:#25172b;--deep:#100713;
+  --ink:#f6eef4;--mute:#b9a8c3;--faint:#8d7b99;
+  --rose:#ff8fa3;--rose2:#ffa6b6;--rose-ink:#2a0d16;--rose-bg:rgba(255,143,163,.08);--rose-line:rgba(255,143,163,.42);
+  --ok:#8fe3b0;--ok-bg:rgba(143,227,176,.08);--ok-line:rgba(143,227,176,.3);--dusk:#8f7aa8;
+  --line:rgba(246,238,244,.08);--line2:rgba(246,238,244,.15);--line3:rgba(246,238,244,.28);
+  --ease:cubic-bezier(.2,.7,.2,1);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --pad:max(24px,3vw);--max:1200px;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.025em;margin:0;line-height:1.12}
-h2{font-weight:400;font-size:clamp(25px,3vw,34px);margin-bottom:8px}
-h3{font-size:17px;font-weight:600;letter-spacing:-.015em}
-:focus-visible{outline:none;box-shadow:var(--ring)}
-::selection{background:rgba(255,143,163,.35)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;font-feature-settings:"cv11","ss01"}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.2;font-weight:500}
+h2{font-size:30px;letter-spacing:-.025em;line-height:1.15}
+h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+::selection{background:rgba(255,143,163,.32)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.muted{color:var(--mute)}.faint{color:var(--faint)}.small{font-size:13.5px}
+.ok{color:var(--ok)}.bad{color:var(--rose)}
+.hidden{display:none}
+code,.code{font-family:var(--mono);font-size:.9em}
 
 /* header */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(4vw,16px);min-height:62px;border-bottom:1px solid var(--line);background:rgba(23,13,27,.78);backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px)}
-.brand{font:600 20px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;border-radius:8px}
-.brand span{color:var(--rose)}
+.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:60px;flex-wrap:wrap}
+.brand{font:600 19px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;border-radius:6px}
 .brand svg{flex:none;margin-right:9px}
-.tagline{padding-left:20px;border-left:1px solid var(--line2)}
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);background:rgba(18,9,20,.5)}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.pill.on{color:var(--ink);border-color:rgba(143,227,176,.35)}
-.pill.on::before{background:var(--ok);box-shadow:0 0 0 3px rgba(143,227,176,.15)}
-@media(max-width:860px){.tagline{display:none}}
-@media(max-width:520px){.top{gap:10px;position:static}.pills{margin-left:0;width:100%}.pill{font-size:12px}}
+.brand span{color:var(--rose)}
+.pills{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto;font-size:13px;color:var(--faint)}
+.pill{display:inline-flex;align-items:center;gap:7px}
+.pill b{font-weight:500;color:var(--mute)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint);opacity:.7}
+.pill.on::before{background:var(--ok);opacity:1}
+.pill.on b{color:var(--ink)}
 
 /* step rail */
-.steps{display:flex;gap:4px;padding:14px max(4vw,16px);max-width:1280px;margin:0 auto;overflow-x:auto;scrollbar-width:none;counter-reset:st}
+.rail{border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
 .steps::-webkit-scrollbar{display:none}
-.steps span{counter-increment:st;display:inline-flex;align-items:center;gap:8px;flex:none;font-size:13px;padding:6px 12px 6px 7px;border-radius:999px;color:var(--faint);transition:color .25s,background .25s}
-.steps span::before{content:counter(st);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:500 11px var(--mono);border:1px solid var(--line2);color:var(--faint);transition:all .25s var(--ease)}
+.steps span{flex:none;font-size:14px;padding:14px 0 12px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--faint);transition:color .2s}
 .steps span:has(~ span.cur){color:var(--mute)}
-.steps span:has(~ span.cur)::before{content:"\2713";background:rgba(255,143,163,.14);border-color:transparent;color:var(--rose)}
-.steps span.cur{background:var(--panel);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line2) inset}
-.steps span.cur::before{background:var(--rose);border-color:var(--rose);color:var(--rose-ink)}
+.steps span:has(~ span.cur)::after{content:" \2713";color:var(--faint)}
+.steps span.cur{color:var(--ink);font-weight:500;border-color:var(--rose)}
 
-main{padding:20px max(4vw,16px) 64px;max-width:1280px;margin:0 auto}
-@media(max-width:520px){main{padding-top:10px}}
-.sub{color:var(--mute);margin:0 0 24px;max-width:44em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+main{max-width:var(--max);margin:0 auto;padding:40px var(--pad) 96px}
+.head{margin-bottom:28px}
+.head h2+p,.head h2+div{margin-top:8px}
+.sub{color:var(--mute);margin:8px 0 28px;max-width:42em}
+.meta{font-size:13.5px;color:var(--faint);margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 
 /* cards */
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--ink);font:inherit;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 30px -20px rgba(0,0,0,.6);transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
-button.card{cursor:pointer;display:block;width:100%}
-button.card:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 36px -20px rgba(0,0,0,.7)}
-button.card:active{transform:translateY(0)}
-button.card:focus-visible{border-color:var(--rose);box-shadow:var(--ring)}
-.card.sel{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset,0 18px 40px -24px rgba(255,143,163,.45)}
-.card .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.card h3+.small,.card .row+.small{margin-top:2px}
-.muted{color:var(--mute)}.small{font-size:13px}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--deep);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
-.tag.live{background:var(--rose);border-color:var(--rose);color:var(--rose-ink);font-weight:600}
-.tag.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rose-ink);animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{50%{opacity:.25}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;text-align:left;color:var(--ink);font:inherit}
+button.card{cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;width:100%;transition:border-color .15s,background .15s}
+button.card:hover{border-color:var(--line3);background:var(--panel2)}
+button.card:focus-visible{outline-offset:3px}
+.card.sel,.card.sel:hover{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset;background:var(--panel2)}
+.card .row,.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card h3+.small,.card .row+.small{margin-top:4px}
+.sec{font:600 13.5px Inter,sans-serif;color:var(--mute);margin:0 0 10px}
+
+/* bench card */
+.price{font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price span{font-weight:400;color:var(--mute);font-size:13.5px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
+.facts dt{color:var(--faint)}.facts dd{margin:0;color:var(--ink)}
+.avail{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;font-size:13.5px;color:var(--mute)}
+.avail::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.avail.on{color:var(--ink)}.avail.on::before{background:var(--ok)}
+.avail.rec::before{background:var(--dusk)}
+.where{overflow-wrap:anywhere}
+.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* small labels */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:6px;background:rgba(16,7,19,.78);color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag.live{color:var(--ink)}
+.by{font-size:13px;color:var(--faint);overflow-wrap:anywhere}
 
 /* chips + buttons */
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.chip{font:500 14px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer;transition:all .2s var(--ease)}
-.chip:hover{color:var(--ink);border-color:rgba(247,238,245,.3);background:rgba(247,238,245,.04)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.chip:hover{color:var(--ink);border-color:var(--line3);background:rgba(246,238,244,.03)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:rgba(247,238,245,.03);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .15s var(--ease),box-shadow .2s}
-.btn:hover:not(:disabled){border-color:rgba(247,238,245,.3);background:rgba(247,238,245,.07)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.btn:hover:not(:disabled){border-color:var(--line3);background:rgba(246,238,244,.05)}
 .btn:active:not(:disabled){transform:translateY(1px)}
-.btn.p{background:var(--rose);border-color:var(--rose);color:var(--rose-ink);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 22px -12px rgba(255,143,163,.7)}
+.btn.p{background:var(--rose);border-color:var(--rose);color:var(--rose-ink)}
 .btn.p:hover:not(:disabled){background:var(--rose2);border-color:var(--rose2)}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-#estop{border-color:rgba(255,143,163,.45);color:var(--rose)}
-#estop:hover{background:rgba(255,143,163,.1)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-@media(max-width:520px){.bar>.btn{flex:1 1 auto}}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.p:disabled{background:var(--panel2);border-color:var(--line2);color:var(--mute);opacity:1}
+.btn.warn,#estop,#stop{border-color:var(--rose-line);color:var(--rose)}
+.btn.warn:hover:not(:disabled),#estop:hover:not(:disabled),#stop:hover:not(:disabled){background:var(--rose-bg);border-color:var(--rose)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.bar .grow{margin-left:auto}
 
 /* forms */
-textarea,select,input[type=text],input[type=number]{font:15.5px Inter,sans-serif;width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line2);background:var(--deep);color:var(--ink);transition:border-color .2s,box-shadow .2s}
-textarea:hover,select:hover,input:hover{border-color:rgba(247,238,245,.26)}
-textarea:focus,select:focus,input:focus{outline:none;border-color:var(--rose);box-shadow:var(--ring)}
-textarea{min-height:80px;resize:vertical;line-height:1.5}
+textarea,select,input[type=text],input[type=number]{font:15px Inter,sans-serif;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--deep);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+textarea:hover,select:hover,input:hover{border-color:var(--line3)}
+textarea:focus,select:focus,input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(255,143,163,.18)}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
 select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-label{display:grid;gap:7px;font-size:13.5px;font-weight:500;color:var(--mute)}
-pre{font-family:var(--mono);color:var(--mute);border:1px solid var(--line)}
+label{display:grid;gap:8px;font-size:13.5px;font-weight:500;color:var(--mute)}
+.hint{font-size:13px;color:var(--faint);font-weight:400}
+label>span>.hint{margin-left:6px}
+pre{font:13px/1.6 var(--mono);color:var(--mute);background:var(--deep);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:12px 0 0}
 
 /* layout */
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.spec dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:12px 0 0}
-.spec dt{color:var(--faint);font-size:13.5px}.spec dd{margin:0}
-.by{font:500 11.5px var(--mono);color:var(--rose)}
-.scene3d{width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1a33,var(--deep) 70%);border:1px solid var(--line);box-shadow:0 20px 50px -30px rgba(0,0,0,.8);margin-bottom:16px}
-.scene3d canvas{display:block;width:100%!important;height:100%!important}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.stack{display:grid;gap:16px;align-content:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.spec dl,.dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:16px 0 0}
+.spec dt,.dl dt{color:var(--faint);font-size:14px}.spec dd,.dl dd{margin:0}
+.empty{display:grid;place-items:center;text-align:center;min-height:220px;padding:24px;border:1px dashed var(--line2);border-radius:12px;color:var(--faint);font-size:14px;background:transparent}
+.empty b{display:block;color:var(--mute);font-weight:500;margin-bottom:4px}
+.checks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;font-size:14px}
+.checks li{display:grid;grid-template-columns:18px 1fr;gap:10px}
+.checks li::before{content:"\2713";color:var(--ok);font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.total b{font:500 24px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
-/* live */
-.cam{position:relative;background:var(--deep);border:1px solid var(--line);border-radius:16px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;box-shadow:0 20px 50px -30px rgba(0,0,0,.8)}
-.cam img{width:100%;height:100%;object-fit:cover;display:block}
-.cam .ov{position:absolute;left:12px;top:12px;display:flex;gap:6px}
-.cam .ov .tag:not(.live){background:rgba(18,9,20,.7);backdrop-filter:blur(6px)}
-.cam .none{color:var(--mute);text-align:center;padding:24px;line-height:1.7}
-.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-.pipe span{text-align:center;font-size:13px;padding:9px 4px;border-radius:10px;background:var(--deep);border:1px solid var(--line);color:var(--faint);transition:all .3s var(--ease);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pipe span.on{background:var(--rose);border-color:var(--rose);color:var(--rose-ink);font-weight:600;box-shadow:0 8px 20px -10px rgba(255,143,163,.7)}
-@media(max-width:480px){.pipe{gap:4px}.pipe span{font-size:11.5px;padding:8px 2px}}
-.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.big{font:300 clamp(46px,6vw,60px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em;color:var(--rose);font-variant-numeric:tabular-nums}
-.trials{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-.trials li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:grid;grid-template-columns:42px 22px 1fr;gap:8px;align-items:start;animation:rise .35s var(--ease)}
-.trials li b{font:500 13px var(--mono);color:var(--mute);padding-top:1px}
-.trials li.cur{border-color:rgba(255,143,163,.6);background:linear-gradient(90deg,rgba(255,143,163,.08),var(--panel) 60%)}
-@keyframes rise{from{opacity:0;transform:translateY(4px)}}
-.ok{color:var(--ok)}.bad{color:var(--rose)}
-.op{background:linear-gradient(180deg,rgba(255,143,163,.14),rgba(255,143,163,.05));border:1px solid rgba(255,143,163,.55);border-radius:16px;padding:16px;margin-top:12px;animation:rise .35s var(--ease)}
-.op .bar{margin-top:12px}
-.modes{display:grid;gap:14px;margin-top:12px}
-.modes>div{padding-left:12px;border-left:2px solid rgba(255,143,163,.4)}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
-.thumb{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;transition:border-color .2s,transform .2s var(--ease)}
-.thumb:hover{border-color:var(--line2);transform:translateY(-2px)}
+/* 3D scene */
+.scene3d{position:relative;width:100%;aspect-ratio:16/9;max-height:420px;min-height:240px;margin-top:16px;border-radius:10px;overflow:hidden;background:var(--deep);border:1px solid var(--line)}
+.scene3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.slottags{position:absolute;inset:0;pointer-events:none}
+.slotlbl{position:absolute;left:0;top:0;font:500 12px Inter,sans-serif;color:var(--ink);background:rgba(16,7,19,.8);padding:2px 7px;border-radius:5px;white-space:nowrap}
+.scene-ctl{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:14px}
+.scene-ctl label{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:400;font-size:14px;min-height:44px}
+.scene-ctl input[type=range]{accent-color:var(--rose);width:150px;min-height:0}
+.scene-ctl input[type=checkbox]{accent-color:var(--rose);width:18px;height:18px;margin:0}
+.scene-ctl output{color:var(--mute);font-variant-numeric:tabular-nums;min-width:4.5em}
+
+/* camera */
+.cam{position:relative;background:var(--deep);border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:16/10;display:grid;place-items:center}
+.cam img,.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .ov{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
+.cam .none{color:var(--mute);text-align:center;padding:24px;line-height:1.6;font-size:15px}
+.cam .none .small{display:block;color:var(--faint);margin-top:4px}
+.cam:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(246,238,244,.035) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+
+/* stage bar */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pipe span{text-align:center;font-size:13.5px;font-weight:500;padding:11px 4px;color:var(--faint);border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .25s,color .25s}
+.pipe span:first-child{border-left:0}
+.pipe span:has(~ span.on){color:var(--mute)}
+.pipe span.on{background:var(--rose-bg);color:var(--rose);box-shadow:inset 0 -2px 0 var(--rose)}
+
+/* live run */
+.runhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
+#live .two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:900px){#live .two{grid-template-columns:minmax(0,1fr)}}
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#score{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:12px}
+.big{font:400 44px/1 "Inter Tight",sans-serif;letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums}
+.score .lbl{font-size:14px;line-height:1.45}
+.score .lbl .muted{display:block;font-size:13.5px}
+.trials{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.trials:empty::before{content:"Waiting for the first trial";display:block;padding:32px 16px;text-align:center;color:var(--faint);font-size:14px;border:1px dashed var(--line2);border-radius:12px}
+.trials li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:30px 22px minmax(0,1fr);gap:10px;align-items:start;line-height:1.5;font-size:14.5px;transition:border-color .25s}
+.trials li>b{font-weight:500;font-size:13.5px;color:var(--faint);padding-top:1px;font-variant-numeric:tabular-nums}
+.trials li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(246,238,244,.05);color:var(--faint)}
+.trials li>span.ok{background:var(--ok-bg);color:var(--ok)}
+.trials li>span.bad{background:var(--rose-bg);color:var(--rose)}
+.trials li .small.muted,.trials li .small.faint{margin-top:3px}
+.trials li .task{font-size:13px;color:var(--faint);margin-bottom:2px}
+.trials li.cur{border-color:var(--line3)}
+.trials.log{gap:0;border-top:1px solid var(--line)}
+.trials.log:empty::before{content:"No moves yet";border:0;padding:16px 0;text-align:left}
+.trials.log li{grid-template-columns:76px minmax(0,1fr);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;font-size:14px}
+.trials.log li time{font-variant-numeric:tabular-nums;padding-top:1px}
+.trials.log li>span{display:block;width:auto;height:auto;border-radius:0;background:none;font-size:14px;font-weight:400;color:var(--ink)}
+.op{border:1px solid var(--rose-line);background:var(--rose-bg);border-radius:12px;padding:18px;margin-top:12px}
+.op p{margin-top:6px;font-size:14px}
+.op .bar{margin-top:14px}
+.op .bar .btn{flex:1 1 220px}
+.op .meta{margin-top:10px}
+
+/* SOP review */
+.sop{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--deep);border:1px solid var(--line);font-size:13.5px}
+.sopsteps{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.sopsteps span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);color:var(--mute);font-variant-numeric:tabular-nums;cursor:help}
+.sopsteps span.ok{border-color:var(--ok-line);color:var(--ok)}
+.sopsteps span.bad{border-color:var(--rose-line);color:var(--rose);background:var(--rose-bg)}
+.sopsteps span.skip{border-style:dashed;color:var(--faint)}
+.sop .faint{font-size:12.5px}
+
+/* report */
+.result{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.result .big{font-size:64px}
+.headline{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15.5px}
+.modes{margin:12px 0 0;padding:0;list-style:none}
+.modes li{padding:12px 0;border-top:1px solid var(--line)}
+.modes li:first-child{border-top:0;padding-top:4px}
+.modes li .row{align-items:baseline}
+.modes li .small{margin-top:3px}
+.next{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.next p{margin-top:6px;font-size:14.5px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.thumb{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
 .thumb img,.thumb .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--deep)}
-.thumb div{padding:9px 10px}
-.hidden{display:none}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.thumb .ph{display:grid;place-items:center;color:var(--faint);font-size:13px}
+.thumb>div{padding:12px 14px;line-height:1.5}
+.thumb .th{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:4px}
+.thumb .th b{font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums}
+.verdict{font-weight:600;font-size:13px}
+
+#view>#live{animation:enter .3s var(--ease) both}
+@keyframes enter{from{opacity:0}}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+@media(max-width:900px){
+  .rawgrid>.stack:first-child{display:contents}
+  .rawgrid .cam{order:0}.rawgrid>.stack:last-child{order:1}.rawgrid .api{order:2}
+  .trials{max-height:none}
+}
+@media(max-width:720px){
+  h2{font-size:25px}
+  main{padding-top:28px}
+  .steps span:has(~ span ~ span.cur){display:none}
+  .top .wrap{gap:10px 20px;padding-top:8px;padding-bottom:8px}
+  .pills{margin-left:0;width:100%;gap:6px 16px}
+  .steps{gap:22px}
+  .card{padding:16px}
+  .result .big{font-size:52px}
+  .bar>.btn{flex:1 1 auto}
+}
+@media(max-width:480px){
+  :root{--pad:16px}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .scene3d{aspect-ratio:4/3}
+  label>span>.hint{display:block;margin:2px 0 0}
+  .spec dl,.dl{grid-template-columns:minmax(0,1fr);gap:2px}
+  .spec dd,.dl dd{margin-bottom:10px}
+  .pipe span{font-size:12px;padding:10px 2px}
+  .trials li{grid-template-columns:26px 22px minmax(0,1fr);gap:8px;padding:11px 12px}
+  .thumbs{grid-template-columns:minmax(0,1fr)}
+  .big{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="/static/scene3d.js"></script>
-<style>
-.scene3d{position:relative;width:100%;max-width:760px;margin-inline:auto;aspect-ratio:16/9;max-height:380px;min-height:240px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1730 0%,#130a17 70%);border:1px solid var(--line)}
-.scene3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
-.slottags{position:absolute;inset:0;pointer-events:none}.slotlbl{position:absolute;left:0;top:0;font:500 12px Inter,sans-serif;color:var(--ink);background:rgba(19,10,23,.72);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
-.scene-ctl{justify-content:center;display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
-.scene-ctl label{display:flex;align-items:center;gap:8px;color:var(--ink)}
-.scene-ctl input[type=range]{accent-color:var(--rose);width:140px}
-.scene-ctl input[type=checkbox]{accent-color:var(--rose);width:18px;height:18px}
-</style>
-<style>
-.sop{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);border:1px solid var(--line)}
-.sopsteps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.sopsteps span{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
-</style>
-<style>
-/* ---- polish layer (presentational only) ---- */
-body{background:radial-gradient(900px 520px at 85% -10%,rgba(255,143,163,.09),transparent 60%),radial-gradient(800px 600px at -10% 10%,rgba(143,122,168,.12),transparent 60%),var(--bg);background-attachment:fixed}
-h2{font-weight:500;letter-spacing:-.03em}
-h2+.muted.small,h2+div.muted{margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--faint)}
-.card h3{margin-bottom:2px}
-.card+.card{margin-top:0}
-.two>div>.card+.card,.two>div[style*="grid"]>.card{margin-top:0}
-.two>div:last-child:not(.card){display:grid;gap:14px;align-content:start}
-.btn{letter-spacing:-.005em}
-.btn.p:focus-visible,.btn:focus-visible{box-shadow:var(--ring)}
-#stop{border-color:rgba(255,143,163,.45);color:var(--rose)}
-#stop:hover:not(:disabled){background:rgba(255,143,163,.1);border-color:var(--rose)}
-/* live view */
-#live h2{margin-bottom:4px}
-#live .two{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
-@media(max-width:860px){#live .two{grid-template-columns:minmax(0,1fr)}}
-.cam{aspect-ratio:16/10;background:radial-gradient(120% 90% at 50% 0%,#2a1a33,var(--deep) 70%);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 60px -36px rgba(0,0,0,.9)}
-.cam:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(247,238,245,.05) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
-@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
-.cam video{display:block}
-.cam .ov{left:14px;top:14px;flex-wrap:wrap;right:14px}
-.cam .none{font-size:15px}
-.pipe{margin-top:14px;padding:5px;border-radius:14px;background:var(--deep);border:1px solid var(--line);gap:5px}
-.pipe span{border-color:transparent;background:transparent;font-weight:500;padding:8px 4px}
-.pipe span.on{animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 8px 26px -8px rgba(255,143,163,.95)}}
-#score{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px;row-gap:4px}
-#score .muted{font-size:13px}
-.trials{margin-top:0;gap:8px;max-height:560px;padding-right:2px}
-.trials:empty::before{content:"Waiting for the first trial…";display:block;padding:28px 16px;text-align:center;color:var(--faint);font-size:13.5px;border:1px dashed var(--line2);border-radius:12px}
-.trials li{animation:none;padding:12px 14px;grid-template-columns:40px 24px 1fr;line-height:1.5;transition:border-color .3s,background .3s}
-.trials li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:600;background:rgba(247,238,245,.05);color:var(--faint)}
-.trials li>span.ok{background:rgba(143,227,176,.14);color:var(--ok)}
-.trials li>span.bad{background:rgba(255,143,163,.15);color:var(--rose)}
-.trials li .small.muted{margin-top:3px}
-.trials li.cur{box-shadow:0 10px 30px -22px rgba(255,143,163,.8)}
-.op{padding:18px;box-shadow:0 18px 40px -26px rgba(255,143,163,.6)}
-.op h3{display:flex;align-items:center;gap:8px}
-.op h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rose);animation:blink 1.2s ease-in-out infinite}
-.op .bar .btn{flex:1 1 200px}
-/* SOP chips */
-.sop{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(18,9,20,.65)}
-.sopsteps{gap:5px;margin:8px 0}
-.sopsteps span{font:500 11.5px var(--mono);padding:3px 9px}
-.sopsteps span.ok{background:rgba(143,227,176,.1);border-color:rgba(143,227,176,.28)}
-.sopsteps span.bad{background:rgba(255,143,163,.12);border-color:rgba(255,143,163,.4)}
-/* report */
-.card .score .big{font-size:clamp(64px,8vw,96px);font-weight:300;background:linear-gradient(180deg,var(--rose2),var(--rose) 60%,#e67891);-webkit-background-clip:text;background-clip:text;color:transparent}
-.card .score{gap:20px;align-items:center}
-.modes>div{padding:10px 12px;border-left:2px solid var(--rose);background:rgba(18,9,20,.45);border-radius:0 10px 10px 0}
-.modes>div .small{margin-top:3px}
-.thumbs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.thumb{border-radius:14px;box-shadow:0 14px 30px -24px rgba(0,0,0,.8)}
-.thumb:has(b.ok){border-top:2px solid rgba(143,227,176,.55)}
-.thumb:has(b.bad){border-top:2px solid rgba(255,143,163,.6)}
-.thumb div{padding:11px 12px;line-height:1.5}
-.thumb>div>b{font-family:var(--mono);font-size:12.5px;margin-right:4px}
-.thumb .ph{background:repeating-linear-gradient(135deg,var(--deep) 0 10px,#170c1a 10px 20px)}
-.thumb .sop{padding:8px 9px}
-/* view entrance (only fires when a new view replaces #view content) */
-#view>#live{animation:enter .4s var(--ease) both}
-@keyframes enter{from{opacity:0;transform:translateY(6px)}}
-@media(max-width:720px){.card{padding:16px}.trials li{grid-template-columns:34px 24px 1fr;padding:11px 12px}.thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#score{padding:14px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" aria-label="Colibri home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 15c4-1 6-4 7.5-8 .6-1.6 2.6-2 3.7-.7l.8 1 4-1.3-2.6 3.3c.4 4.8-3.2 8.7-8.4 8.7H5l3.5-2.2" stroke="#ff8fa3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.4" cy="8" r="1" fill="#ff8fa3"/></svg>colibri<span>.</span></a>
-  <div class="muted small tagline">Rent a real robot bench. Run your model. Get a trusted score.</div>
-  <div class="pills" id="pills"></div>
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Colibri home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 15c4-1 6-4 7.5-8 .6-1.6 2.6-2 3.7-.7l.8 1 4-1.3-2.6 3.3c.4 4.8-3.2 8.7-8.4 8.7H5l3.5-2.2" stroke="#ff8fa3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.4" cy="8" r="1" fill="#ff8fa3"/></svg>colibri<span>.</span></a>
+    <div class="pills" id="pills" aria-live="polite"></div>
+  </div>
 </header>
-<div class="steps" id="steps"></div>
+<nav class="rail" aria-label="Progress"><div class="wrap steps" id="steps"></div></nav>
 <main id="view"></main>
 
 <script>
@@ -228,8 +271,8 @@ const flow = () => FLOW[S.mode];
 const cur = () => flow()[S.step];
 
 const pills = () => { const s = S.status; if (!s) return;
-  $('#pills').innerHTML = `<span class="pill ${s.station==='live'?'on':''}">Station: ${esc(s.station)}</span>
-  <span class="pill ${s.nemotron?'on':''}">Judge: ${s.nemotron ? 'NVIDIA Nemotron · Nebius Token Factory' : 'mock (no API key)'}</span>`; };
+  $('#pills').innerHTML = `<span class="pill ${s.station==='live'?'on':''}">Station <b>${s.station==='live'?'Live':esc(s.station.charAt(0).toUpperCase()+s.station.slice(1))}</b></span>
+  <span class="pill ${s.nemotron?'on':''}">Judge <b>${s.nemotron ? 'NVIDIA Nemotron on Nebius Token Factory' : 'Mock, no API key'}</b></span>`; };
 const steps = () => { $('#steps').innerHTML = flow().map((n,i) => `<span class="${i===S.step?'cur':''}">${n}</span>`).join(''); };
 const go = name => { S.sceneCtl?.dispose?.(); S.sceneCtl=null; S.step = Math.max(0, flow().indexOf(name)); render(); };
 
@@ -238,13 +281,13 @@ function render(){ steps(); pills(); ({'Robot':vBench,'Mode':vMode,'Task':vTask,
 function vBench(){
   const arms = ['All', ...new Set(S.benches.map(b=>b.arm))];
   const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter);
-  $('#view').innerHTML = `<h2>Choose a robot</h2><p class="sub">Every bench uses the same kit: fixed cameras, light, objects and a safety box.</p>
-  <div class="chips">${arms.map(a=>`<button class="chip ${a===S.filter?'on':''}" data-f="${esc(a)}">${esc(a)}</button>`).join('')}</div>
-  <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}">
-    <div class="row"><h3>${esc(b.arm)}</h3><span class="tag ${b.live?'live':''}">${b.live?'live':'next: '+esc(b.next)}</span></div>
-    <div class="muted small">${esc(b.id)} · ${esc(b.where)}</div>
-    <div class="small" style="margin-top:10px">${esc(b.gripper)} · cameras ${esc(b.cams)}</div>
-    <div class="row small" style="margin-top:8px"><span>Reliability ${b.reliability}%</span><b>$${b.price} / trial</b></div></button>`).join('')}</div>
+  $('#view').innerHTML = `<h2>Choose a robot</h2><p class="sub">Every bench has the same kit: fixed cameras, controlled light, standard objects and a safety box. Results compare across benches.</p>
+  <div class="chips" role="group" aria-label="Filter by arm">${arms.map(a=>`<button class="chip ${a===S.filter?'on':''}" data-f="${esc(a)}" aria-pressed="${a===S.filter}">${esc(a)}</button>`).join('')}</div>
+  <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}" aria-pressed="${S.bench?.id===b.id}">
+    <div class="row"><h3>${esc(b.arm)}</h3><span class="price">$${b.price}<span> / trial</span></span></div>
+    <div class="muted small clip" title="${esc(b.where)}">${esc(b.id)} · ${esc(b.where.replace(/^Recorded: /,''))}</div>
+    <dl class="facts"><dt>Gripper</dt><dd>${esc(b.gripper)}</dd><dt>Cameras</dt><dd>${esc(b.cams)}</dd><dt>Reliability</dt><dd>${b.reliability}%</dd></dl>
+    <div class="avail ${b.live?'on':b.replay?'rec':''}">${b.live?'Available now · live arm':b.replay?'Available now · replay':'Next slot '+esc(b.next)}</div></button>`).join('')||'<div class="empty"><div><b>No benches for this arm</b>Try another filter.</div></div>'}</div>
   <div class="bar"><button class="btn p" id="next" ${S.bench?'':'disabled'}>Continue with ${S.bench?esc(S.bench.id):'a bench'}</button></div>`;
   document.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{S.filter=e.dataset.f; render();});
   document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{S.bench=S.benches.find(b=>b.id===e.dataset.b); render();});
@@ -253,21 +296,22 @@ function vBench(){
 
 function vTask(){
   const sp = S.spec;
-  $('#view').innerHTML = `<h2>Describe the task</h2><p class="sub">Pick one from the library or write it in your own words. Nemotron turns it into a bench spec with a success rule that is agreed before the run.</p>
+  $('#view').innerHTML = `<h2>Describe the task</h2><p class="sub">Start from the library or write it in your own words. Nemotron turns it into a bench spec, including the success rule the judge will check. You can edit the rule before the run.</p>
   <div class="two"><div>
+    <div class="sec">From the library</div>
     <div class="chips">${S.tasks.map(t=>`<button class="chip" data-t="${esc(t.text)}">${esc(t.name)}</button>`).join('')}</div>
-    <label for="tt">Task<textarea id="tt" placeholder="e.g. put the red cube in the bowl">${esc(S.taskText)}</textarea></label>
-    <div class="bar"><button class="btn" id="parse">Build spec with Nemotron</button></div>
+    <label for="tt">Task in your words<textarea id="tt" placeholder="Put the red cube in the bowl">${esc(S.taskText)}</textarea></label>
+    <div class="bar" style="margin-top:16px"><button class="btn ${sp?'':'p'}" id="parse">${sp?'Rebuild spec':'Build spec with Nemotron'}</button></div>
   </div>
-  <div class="card spec">${sp ? `<div class="row"><h3>${esc(sp.name)}</h3><span class="by">${esc(sp.by)}${sp.latency?' · '+sp.latency+' s':''}</span></div>
+  ${sp ? `<div class="card spec"><div class="row"><h3>${esc(sp.name)}</h3></div><div class="by" style="margin-top:4px">Spec by ${esc(sp.by)}${sp.latency?' · '+sp.latency+' s':''}</div>
     <dl><dt>Object</dt><dd>${esc(sp.object)}</dd><dt>Start</dt><dd>${esc(sp.slots?.[sp.start_slot]||sp.start_slot)}</dd>
     <dt>Target</dt><dd>${esc(sp.slots?.[sp.target_slot]||sp.target_slot)}</dd><dt>Time limit</dt><dd>${esc(sp.time_limit_s)} s per trial</dd>
     <dt>Variation</dt><dd>${esc(sp.variation)}</dd></dl>
-    <label for="rule" style="margin-top:12px">Success rule (the judge checks this)<textarea id="rule">${esc(sp.success_rule)}</textarea></label>`
-    : `<div class="muted">The spec preview appears here.</div>`}</div></div>
-  ${sp?.layout ? `<div class="card" style="margin-top:16px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>Scene, placed by Nemotron</h3><span class="small muted">Drag the cube: it snaps to a position the arm was taught. The bowl is fixed by the kit. Pink ghosts show where each trial starts.</span></div>
-    <div class="scene3d" id="scene3d" style="margin-top:10px"></div>
-    <div class="scene-ctl"><label for="rnd"><input type="checkbox" id="rnd" ${sp.layout.random?.on?'checked':''}> Randomise cube start each trial</label>
+    <label for="rule" style="margin-top:18px"><span>Success rule <span class="hint">The judge checks every trial against it.</span></span><textarea id="rule">${esc(sp.success_rule)}</textarea></label></div>`
+    : `<div class="empty"><div><b>No spec yet</b>Pick or write a task, then build the spec.</div></div>`}</div>
+  ${sp?.layout ? `<div class="card" style="margin-top:24px"><h3>Scene preview</h3><p class="small muted" style="margin-top:4px;max-width:52em">Placed by Nemotron on the arm's taught positions. Drag the cube to move its start; it snaps to the nearest taught position. The bowl is fixed by the kit. Outlines show where each trial starts.</p>
+    <div class="scene3d" id="scene3d"></div>
+    <div class="scene-ctl"><label for="rnd"><input type="checkbox" id="rnd" ${sp.layout.random?.on?'checked':''}> Vary the cube's start each trial</label>
     <label for="rad">Spread <input type="range" id="rad" min="1" max="6" step="0.5" value="${sp.layout.random?.radius||4}"> <output id="radv">±${sp.layout.random?.radius||4} cm</output></label></div></div>` : ''}
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next" ${sp?'':'disabled'}>Continue</button></div>`;
   if (sp?.layout) {
@@ -286,18 +330,19 @@ function vTask(){
 }
 
 function vModel(){
-  $('#view').innerHTML = `<h2>Connect your model</h2><p class="sub">Your model's actions stream to the arm; we never need your training data.</p>
-  <div class="two"><div style="display:grid;gap:14px">
-    <label for="mdl">Model (Hugging Face id, container or endpoint)<input type="text" id="mdl" value="${esc(S.model)}"></label>
-    <div class="chips">${[['nebius','Run on Nebius GPU'],['own','My own server (model stays with me)']].map(([k,n])=>`<button class="chip ${S.where===k?'on':''}" data-w="${k}">${n}</button>`).join('')}</div>
-    <label for="nt">Number of trials<input type="number" id="nt" min="1" max="50" value="${S.trials}"></label>
+  $('#view').innerHTML = `<h2>Connect your model</h2><p class="sub">Your model's actions stream to the arm. We never see your training data.</p>
+  <div class="two"><div class="stack" style="gap:22px">
+    <label for="mdl"><span>Model <span class="hint">Hugging Face id, container image or endpoint URL</span></span><input type="text" id="mdl" value="${esc(S.model)}" spellcheck="false" autocomplete="off"></label>
+    <div><div class="sec">Where it runs</div><div class="chips" role="group" aria-label="Where the model runs" style="margin:0">${[['nebius','Nebius GPU'],['own','My own server']].map(([k,n])=>`<button class="chip ${S.where===k?'on':''}" data-w="${k}" aria-pressed="${S.where===k}">${n}</button>`).join('')}</div>
+      <div class="hint" style="margin-top:8px">${S.where==='nebius'?'We host the model next to the bench for the run.':'The model stays on your server; the bench calls it for each action.'}</div></div>
+    <label for="nt" style="max-width:200px"><span>Trials <span class="hint">1 to 50</span></span><input type="number" id="nt" min="1" max="50" value="${S.trials}"></label>
   </div>
-  <div class="card"><h3>Compatibility check</h3>
-    <div class="small" style="margin-top:8px;display:grid;gap:6px">
-      <div><span class="ok">✓</span> Arm: ${esc(S.bench.arm)} (6 joints + gripper)</div>
-      <div><span class="ok">✓</span> Cameras: ${esc(S.bench.cams)}</div>
-      <div><span class="ok">✓</span> Safety: named positions only, speed capped, e-stop armed</div>
-    </div></div></div>
+  <div class="card"><h3>Compatibility with ${esc(S.bench.id)}</h3>
+    <ul class="checks">
+      <li><span>Arm: ${esc(S.bench.arm)}, 6 joints and a gripper</span></li>
+      <li><span>Cameras: ${esc(S.bench.cams)}</span></li>
+      <li><span>Safety: named positions only, speed capped, e-stop armed</span></li>
+    </ul></div></div>
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">Review</button></div>`;
   document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{S.model=$('#mdl').value; S.trials=+$('#nt').value; S.where=e.dataset.w; render();});
   $('#back').onclick=()=>go('Task'); $('#next').onclick=()=>{S.model=$('#mdl').value.trim()||S.model; S.trials=Math.max(1,Math.min(50,+$('#nt').value||10)); go('Review');};
@@ -305,13 +350,15 @@ function vModel(){
 
 function vReview(){
   const cost = S.trials*S.bench.price, mins = Math.ceil(S.trials*45/60);
-  $('#view').innerHTML = `<h2>Review and start</h2><div class="card spec" style="max-width:640px"><dl>
-    <dt>Bench</dt><dd>${esc(S.bench.id)} · ${esc(S.bench.arm)} · ${esc(S.bench.where)}</dd>
+  $('#view').innerHTML = `<h2>Review and start</h2><p class="sub">Check the run before the arm moves. You can stop it at any time.</p>
+  <div class="card spec" style="max-width:720px"><dl style="margin:0">
+    <dt>Bench</dt><dd>${esc(S.bench.id)} · ${esc(S.bench.arm)}<div class="small faint where">${esc(S.bench.where)}</div></dd>
     <dt>Task</dt><dd>${esc(S.spec.name)}</dd><dt>Success rule</dt><dd>${esc(S.spec.success_rule)}</dd>
-    <dt>Model</dt><dd>${esc(S.model)} · ${S.where==='nebius'?'Nebius GPU':'your server'}</dd>
-    <dt>Start</dt><dd>${esc(S.spec.slots?.[S.spec.start_slot]||S.spec.start_slot)}${S.spec.layout?.random?.on?` · randomised ±${S.spec.layout.random.radius} cm per trial`:' · same spot every trial'}</dd>
-    <dt>Trials</dt><dd>${S.trials} × ${esc(S.spec.time_limit_s)} s</dd><dt>Estimate</dt><dd>about ${mins} min · $${cost}</dd></dl></div>
-  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="start">Start run</button><button class="btn" disabled>Schedule for tonight</button></div>`;
+    <dt>Model</dt><dd><span class="where">${esc(S.model)}</span><div class="small faint">${S.where==='nebius'?'Runs on a Nebius GPU':'Runs on your server'}</div></dd>
+    <dt>Start</dt><dd>${esc(S.spec.slots?.[S.spec.start_slot]||S.spec.start_slot)}<div class="small faint">${S.spec.layout?.random?.on?`Varied within ±${S.spec.layout.random.radius} cm each trial`:'Same spot every trial'}</div></dd>
+    <dt>Trials</dt><dd>${S.trials}, up to ${esc(S.spec.time_limit_s)} s each</dd></dl>
+    <div class="total"><span class="muted">Estimate · about ${mins} min</span><b>$${cost}</b></div></div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="start">Start run</button><button class="btn" disabled title="Coming soon">Schedule for tonight</button></div>`;
   $('#back').onclick=()=>go('Model');
   $('#start').onclick=async()=>{ $('#start').disabled=true; const {id}=await api('/api/runs',{bench:S.bench.id,model:S.model,trials:S.trials,spec:S.spec}); S.run={id,trials:[]}; go('Live run'); poll(); };
 }
@@ -319,8 +366,8 @@ function vReview(){
 function vMode(){
   const m=[['managed','Managed run','You send a model and a task. We set up the scene, run every trial, judge it with Nemotron, reset between trials and send a report.',`$${S.bench.price} per trial`],
            ['raw','Raw access','You drive the bench yourself for a booked time: live cameras, an API key, named moves, e-stop. Ask Nemotron to check the scene or an operator to reset whenever you want.',`$${(S.bench.price/2).toFixed(2)} per minute`]];
-  $('#view').innerHTML=`<h2>How do you want to use ${esc(S.bench.id)}?</h2><p class="sub">Same bench, same safety box. Pick who drives.</p>
-  <div class="grid">${m.map(([k,n,d,p])=>`<button class="card ${S.mode===k?'sel':''}" data-m="${k}"><div class="row"><h3>${n}</h3><b class="small">${p}</b></div><p class="small muted" style="margin:8px 0 0">${d}</p></button>`).join('')}</div>
+  $('#view').innerHTML=`<h2>How do you want to use ${esc(S.bench.id)}?</h2><p class="sub">Same bench and the same safety limits either way. Choose who drives.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));max-width:880px">${m.map(([k,n,d,p])=>`<button class="card ${S.mode===k?'sel':''}" data-m="${k}" aria-pressed="${S.mode===k}"><div class="row"><h3>${n}</h3><span class="price">${p.replace(/ per (\w+)$/,'<span> / $1</span>')}</span></div><p class="small muted" style="margin:10px 0 0;line-height:1.6">${d}</p></button>`).join('')}</div>
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">${S.mode==='raw'?'Book raw access':'Continue to task'}</button></div>`;
   document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m; S.step=1; render();});
   $('#back').onclick=()=>go('Robot');
@@ -328,15 +375,16 @@ function vMode(){
 }
 
 function camHTML(){ return S.status?.station==='live'
-  ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
-  : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; }
+  ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable. Retrying.'}))"><div class="ov"><span class="tag live">Live · top camera</span></div>`
+  : `<div class="none">No camera feed: the station is simulated<span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; }
 
 let rawTimer=null;
 async function vRaw(){
   if(!S.session){
-    $('#view').innerHTML=`<h2>Book raw access on ${esc(S.bench.id)}</h2><p class="sub">You control the arm through named moves; the safety box enforces limits and the e-stop.</p>
-    <div class="card spec" style="max-width:560px"><label for="mins">Minutes<input type="number" id="mins" min="5" max="240" value="30"></label>
-    <div class="small muted" style="margin-top:10px">Billed per minute used, $${(S.bench.price/2).toFixed(2)}/min. Operator resets included.</div></div>
+    $('#view').innerHTML=`<h2>Book raw access on ${esc(S.bench.id)}</h2><p class="sub">You move the arm between named, owner-taught positions. The station enforces joint limits, speed caps and the e-stop.</p>
+    <div class="card spec" style="max-width:560px"><label for="mins" style="max-width:200px"><span>Minutes <span class="hint">5 to 240</span></span><input type="number" id="mins" min="5" max="240" value="30"></label>
+    <ul class="checks"><li><span>Live camera, an API key and named pick-and-place moves</span></li><li><span>Nemotron scene checks and operator resets included</span></li></ul>
+    <div class="total"><span class="muted">Billed per minute used</span><b>$${(S.bench.price/2).toFixed(2)}<span class="muted" style="font:400 14px Inter,sans-serif"> / min</span></b></div></div>
     <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="book">Start session</button></div>`;
     $('#back').onclick=()=>go('Mode');
     $('#book').onclick=async()=>{ $('#book').disabled=true; S.session=await api('/api/sessions',{bench:S.bench.id,minutes:+$('#mins').value||30}); vRaw(); };
@@ -344,33 +392,33 @@ async function vRaw(){
   }
   const s=S.session, slots=Object.entries(s.slots||{});
   const opts=sel=>slots.map(([k,d])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(k)} · ${esc(d)}</option>`).join('');
-  $('#view').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
-    <div><h2>Raw session · ${esc(s.bench)}</h2><div class="muted small" id="meter"></div></div>
+  $('#view').innerHTML=`<div class="runhead">
+    <div><h2>Raw session on ${esc(s.bench)}</h2><div class="meta" id="meter" aria-live="polite"></div></div>
     <div class="bar" style="margin:0"><button class="btn" id="estop">E-stop</button><button class="btn" id="end">End session</button></div></div>
-  <div class="two" style="margin-top:14px"><div><div class="cam" id="cam"></div>
-    <div class="card" style="margin-top:12px"><h3>API access</h3><div class="small muted" style="margin:6px 0">Drive the bench from your own code with the same moves as below.</div>
-<pre style="background:var(--deep);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;margin:0">curl -X POST https://api.colibri.dev/v1/sessions/${esc(s.id)}/move \\
+  <div class="two rawgrid"><div class="stack"><div class="cam" id="cam"></div>
+    <div class="card api"><h3>API access</h3><p class="small muted" style="margin-top:4px">Drive the bench from your own code with the same named moves.</p>
+<pre>curl -X POST https://api.colibri.dev/v1/sessions/${esc(s.id)}/move \\
   -H "Authorization: Bearer ${esc(s.key.slice(0,12))}…" \\
   -d '{"src":"A1","dst":"A2"}'</pre></div></div>
-  <div style="display:grid;gap:12px">
-    <div class="card"><h3>Move</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+  <div class="stack">
+    <div class="card"><h3>Move</h3><div class="pair">
       <label for="src">Pick at<select id="src" class="sel">${opts('A1')}</select></label><label for="dst">Place at<select id="dst" class="sel">${opts('A2')}</select></label></div>
-      <div class="bar" style="margin-top:10px"><button class="btn p" id="mv">Pick and place</button><button class="btn" id="home">Home</button></div></div>
-    <div class="card"><h3>Check the scene with Nemotron</h3><label for="rule" style="margin-top:8px">Rule<input type="text" id="rule" value="The cube rests fully inside the bowl."></label>
-      <div class="bar" style="margin-top:10px"><button class="btn p" id="jd">Judge now</button><button class="btn" id="op">Request operator reset</button></div><div id="jv" class="small" style="margin-top:8px"></div></div>
-    <div class="card"><h3>Session log</h3><ul class="trials" id="slog" style="max-height:260px"></ul></div>
+      <div class="bar" style="margin-top:14px"><button class="btn p" id="mv">Pick and place</button><button class="btn" id="home">Home</button></div></div>
+    <div class="card"><h3>Check the scene with Nemotron</h3><label for="rule" style="margin-top:14px">Rule<input type="text" id="rule" value="The cube rests fully inside the bowl."></label>
+      <div class="bar" style="margin-top:14px"><button class="btn p" id="jd">Check now</button><button class="btn" id="op">Request operator reset</button></div><div id="jv" class="small" style="margin-top:12px" aria-live="polite"></div></div>
+    <div class="card"><h3>Session log</h3><ul class="trials log" id="slog" style="max-height:260px;margin-top:12px"></ul></div>
   </div></div>`;
   const act=async(btn,fn)=>{ btn.disabled=true; try{ await fn(); }catch(e){ $('#jv').textContent=e.message.slice(0,200); } btn.disabled=false; refresh(); };
   $('#mv').onclick=()=>act($('#mv'),()=>api(`/api/sessions/${s.id}/move`,{src:$('#src').value,dst:$('#dst').value}));
   $('#home').onclick=()=>act($('#home'),()=>api(`/api/sessions/${s.id}/move`,{home:true}));
   $('#jd').onclick=()=>act($('#jd'),async()=>{ $('#jv').textContent='Nemotron is looking…'; const v=await api(`/api/sessions/${s.id}/judge`,{rule:$('#rule').value});
-    $('#jv').innerHTML=`<b class="${v.success?'ok':'bad'}">${v.success?'✓ rule met':'✗ rule not met'}</b> ${esc(v.reason)}<div class="muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''}</div>`; });
+    $('#jv').innerHTML=`<div class="sop" style="margin:0"><b class="${v.success?'ok':'bad'}">${v.success?'✓ Rule met':'✗ Rule not met'}</b><div style="margin-top:4px">${esc(v.reason)}</div><div class="faint" style="margin-top:4px">${esc(v.by)}${v.latency?' · '+v.latency+' s':''}</div></div>`; });
   $('#op').onclick=()=>act($('#op'),()=>api(`/api/sessions/${s.id}/operator`,{}));
   $('#estop').onclick=()=>api('/api/estop',{}).then(r=>{ $('#jv').textContent=r.ok?'E-stop engaged.':'E-stop sent (station simulated).'; });
   $('#end').onclick=async()=>{ await api(`/api/sessions/${s.id}/end`,{}); await refresh(); clearInterval(rawTimer); rawTimer=null; $('#end').disabled=true; };
   const refresh=async()=>{ try{ const d=await fetch(`/api/sessions/${s.id}`).then(r=>r.json()); S.session=d;
     $('#meter').textContent=`${d.used_min} of ${d.minutes} min used · $${d.cost.toFixed(2)} so far${d.ended?' · ended':''}`;
-    $('#slog').innerHTML=d.log.map(l=>`<li style="grid-template-columns:70px 1fr"><span class="muted small">${new Date(l.t*1000).toLocaleTimeString()}</span><span>${esc(l.text)}</span></li>`).join(''); }catch(e){} };
+    $('#slog').innerHTML=d.log.slice().reverse().map(l=>`<li><time class="faint small">${new Date(l.t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})}</time><span>${esc(l.text)}</span></li>`).join(''); }catch(e){} };
   const drawCam=()=>{ const c=$('#cam'); if(c) c.innerHTML=camHTML(); };
   drawCam(); refresh(); clearInterval(rawTimer);
   rawTimer=setInterval(()=>{ if(cur()!=='Raw session'){clearInterval(rawTimer);rawTimer=null;return;} drawCam(); refresh(); }, 1500);
@@ -382,57 +430,60 @@ function vLive(){
   const r=S.run, k=r.trials.filter(t=>t.verdict?.success).length, d=r.trials.filter(t=>t.verdict).length;
   const wo=r.waiting_operator;
   if(!$('#live')){
-    $('#view').innerHTML=`<div id="live"><div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
-      <div><h2>Live run · ${esc(S.spec.name)}</h2><div class="muted small">${esc(S.bench.id)} · ${esc(S.model)}</div></div>
-      <button class="btn" id="stop">Stop (e-stop)</button></div>
-      <div class="two" style="margin-top:14px"><div><div class="cam" id="cam"></div><div class="pipe" id="pipe"></div><div id="opbox"></div></div>
-      <div><div class="score" id="score"></div><ul class="trials" id="trials"></ul></div></div></div>`;
+    $('#view').innerHTML=`<div id="live"><div class="runhead">
+      <div><h2>${esc(S.spec.name)}</h2><div class="meta where">Live run · ${esc(S.bench.id)} · ${esc(S.model)}</div></div>
+      <button class="btn" id="stop">Stop run</button></div>
+      <div class="two"><div><div class="cam" id="cam"></div><div class="pipe" id="pipe" aria-label="Current stage"></div><div id="opbox" aria-live="assertive"></div></div>
+      <div><div class="score" id="score" aria-live="polite"></div><ul class="trials" id="trials" aria-label="Trials, newest first"></ul></div></div></div>`;
     $('#stop').onclick=()=>api(`/api/runs/${r.id}/stop`,{});
   }
   const live = S.status?.station==='live';
   if(!camTimer){ const draw=()=>{ const c=$('#cam'); if(!c){clearInterval(camTimer);camTimer=null;return;}
       const ct=S.run?.trials?.[S.run.trials.length-1];
       if(ct?.replay){ if(c.dataset.clip!==ct.replay.clip){ c.dataset.clip=ct.replay.clip;
-          c.innerHTML=`<video src="${esc(ct.replay.clip)}" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="ov"><span class="tag live">REPLAY</span><span class="tag">${esc(ct.replay.dataset)} · episode ${ct.replay.episode}${ct.replay.staged_failure?' · cut early':''}</span></div>`; }
+          c.innerHTML=`<video src="${esc(ct.replay.clip)}" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="ov"><span class="tag live">Recorded · ${esc(ct.replay.dataset)} · episode ${ct.replay.episode}${ct.replay.staged_failure?' · cut early':''}</span></div>`; }
         return; }
-      c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
-        : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
+      c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable. Retrying.'}))"><div class="ov"><span class="tag live">Live · top camera</span></div>`
+        : `<div class="none">No camera feed: the station is simulated<span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
     draw(); camTimer=setInterval(draw, 900); }
   const stg = r.stage==='sop' ? 'judge' : r.stage;
   $('#pipe').innerHTML=['Set up','Run','Judge','Reset','Operator'].map((n,i)=>`<span class="${stg===STAGES[i]?'on':''}">${n}</span>`).join('');
   const [lo,hi]=wilson(k,d);
-  $('#score').innerHTML=`<span class="big">${k}/${d}</span><span class="muted">trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span>`;
+  $('#score').innerHTML=`<span class="big">${d?k+'/'+d:'–'}</span><span class="lbl">${d?'passed so far':'No verdicts yet'}<span class="muted">Trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span></span>`;
+  const SL={setup:'Setting up the scene',run:'Model is running',judge:'Nemotron is judging',sop:'SOP review of the failed trial',reset:'Resetting the scene',operator:'Waiting for an operator',queued:'Queued'};
   $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
-    return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}">${v?(v.success?'✓':'✗'):'…'}</span>
-    <div>${t.replay?`<div class="small muted">Task: ${esc(t.replay.task)}${t.replay.staged_failure?' · <span class="bad">staged failure: real episode cut at 55%</span>':''}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
-    ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
-    ${t.status==='sop'?'<div class="small muted">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
-  $('#opbox').innerHTML = wo ? `<div class="op"><h3>Operator: trial ${wo.trial} needs a reset</h3>
-    <div class="small" style="margin-top:4px">Judge: ${esc(wo.reason)}</div>
-    <div class="bar"><button class="btn p" data-src="A3">Return cube from beside bowl</button><button class="btn" data-src="A2">Return cube from bowl</button></div>
-    <div class="small muted" style="margin-top:6px">Runs automatically after ${wo.timeout}s if nobody clicks.</div></div>` : '';
+    return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}" aria-label="${v?(v.success?'Passed':'Failed'):'In progress'}">${v?(v.success?'✓':'✗'):'…'}</span>
+    <div>${t.replay?`<div class="task">Task: ${esc(t.replay.task)}${t.replay.staged_failure?'<span class="bad" style="display:block">Staged failure: real episode cut at 55%</span>':''}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(SL[t.status]||t.status)}…</span>`}
+    ${v?`<div class="small faint">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${v.needs_review?' · <span class="bad">needs human review</span>':''}${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
+    ${t.status==='sop'?'<div class="small faint">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
+  $('#opbox').innerHTML = wo ? `<div class="op" role="alert"><h3>Trial ${wo.trial} needs an operator reset</h3>
+    <p>Judge: ${esc(wo.reason)}</p>
+    <div class="bar"><button class="btn p" data-src="A3">Return cube from beside the bowl</button><button class="btn" data-src="A2">Return cube from the bowl</button></div>
+    <div class="meta">If nobody picks within ${wo.timeout} s, the reset runs from the judge's best guess.</div></div>` : '';
   document.querySelectorAll('[data-src]').forEach(e=>e.onclick=()=>api(`/api/runs/${r.id}/operator`,{src:e.dataset.src}).catch(()=>{}));
 }
 
 function vReport(){
   const r=S.run, s=r.summary||{};
-  $('#view').innerHTML=`<h2>Report · ${esc(S.spec.name)}</h2><div class="muted small">${esc(S.bench.id)} · ${esc(S.model)} · run ${esc(r.id)}</div>
-  <div class="two" style="margin-top:16px"><div class="card">
-    <div class="score"><span class="big">${s.n?Math.round(s.k/s.n*100):0}%</span><span>${s.k} of ${s.n} trials succeeded<br><span class="muted">likely true rate ${Math.round((s.lo||0)*100)}–${Math.round((s.hi||0)*100)}%</span></span></div>
-    <p style="margin:14px 0 0">${esc(s.headline)}</p><div class="by" style="margin-top:6px">failure analysis: ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div></div>
-  <div class="card"><h3>Failure modes</h3><div class="modes">${(s.failure_modes||[]).map(m=>`<div><b>${esc(m.name)}</b> <span class="muted small">trials ${esc((m.trials||[]).join(', '))}</span>${m.sop_step?`<div class="small bad">SOP step: ${esc(m.sop_step)}</div>`:''}<div class="small">${esc(m.explanation)}</div></div>`).join('')||'<div class="muted">None.</div>'}</div>
-    <h3 style="margin-top:14px">Next step</h3><div class="small">${esc(s.recommendation)}</div></div></div>
-  <h3 style="margin-top:22px">Every trial</h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
-    return `<div class="thumb">${t.replay?`<img src="${esc(t.replay.final)}" alt="Trial ${t.i} final frame">`:(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
-    <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
+  $('#view').innerHTML=`<div class="runhead"><div><h2>Report: ${esc(S.spec.name)}</h2><div class="meta where">${esc(S.bench.id)} · ${esc(S.model)} · run ${esc(r.id)}</div></div></div>
+  <div class="two" style="align-items:stretch"><div class="card">
+    <div class="result"><span class="big">${s.n?Math.round(s.k/s.n*100):0}%</span><span class="lbl">${s.k} of ${s.n} trials passed<span class="muted small" style="display:block">Likely true rate ${Math.round((s.lo||0)*100)}–${Math.round((s.hi||0)*100)}% (95% interval)</span></span></div>
+    <p class="headline">${esc(s.headline)}</p><div class="by" style="margin-top:8px">Failure analysis by ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div></div>
+  <div class="card"><h3>Failure modes</h3><ul class="modes">${(s.failure_modes||[]).map(m=>`<li><div class="row"><b>${esc(m.name)}</b><span class="faint small" style="white-space:nowrap">Trial${(m.trials||[]).length>1?'s':''} ${esc((m.trials||[]).join(', '))}</span></div>${m.sop_step?`<div class="small bad">Fails at SOP step ${esc(String(m.sop_step).replace(/^\((\d+)\)\s*/,'$1: '))}</div>`:''}<div class="small muted">${esc(m.explanation)}</div></li>`).join('')||'<li class="muted small">No failures in this run.</li>'}</ul>
+    <div class="next"><h3>Next step</h3><p>${esc(s.recommendation)}</p></div></div></div>
+  <h3 style="margin-top:40px">Every trial <span class="faint" style="font-weight:400">· final frame and verdict</span></h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
+    return `<div class="thumb">${t.replay?`<img src="${esc(t.replay.final)}" alt="Trial ${t.i} final frame" loading="lazy">`:(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame" loading="lazy">`:'<div class="ph">No frame captured</div>'}
+    <div><div class="th"><b>#${t.i}</b><span class="verdict ${v.success?'ok':'bad'}">${v.success?'✓ Passed':'✗ Failed'}</span></div>${esc(v.reason)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
   <div class="bar"><button class="btn p" id="again">New run</button></div>`;
   $('#again').onclick=()=>{S.run=null; go('Robot');};
 }
 
-function sopHTML(o){ if(!o) return '';
-  return `<div class="sop"><div class="small">${o.failed_step?`<b class="bad">SOP: failed at step (${esc(o.failed_step)})</b> ${esc((o.failed_step_label||'').replace(/^\(\d+\)\s*/,''))}`:`<b class="ok">SOP: procedure completed</b>${o.unobserved?.length?` <span class="muted">(step ${o.unobserved.join(', ')} fell between sampled frames)</span>`:''}`}</div>
-  <div class="sopsteps">${(o.steps||[]).map(x=>`<span class="${x.ok?'ok':'bad'}" title="${esc(x.label)}">${x.ok?'✓':'✗'} ${x.n}</span>`).join('')}</div>
-  <div class="small muted">NVIDIA SOP monitoring check · ${esc(o.by)}${o.latency?' · '+o.latency+' s':''}${o.misordered_detected?.length?' · out of order: '+o.misordered_detected.join(', '):''}</div></div>`; }
+function sopHTML(o){ if(!o) return ''; if(o.unavailable) return '<div class="sop small muted">SOP review unavailable for this trial (model call failed); judge verdict still applies.</div>';
+  const skip=n=>!o.failed_step&&o.unobserved?.includes(n), unreached=x=>o.failed_step&&!x.ok&&x.n>+o.failed_step;
+  return `<div class="sop"><div>${o.failed_step?`<b class="bad">Failed at SOP step ${esc(o.failed_step)}:</b> ${esc((o.failed_step_label||'').replace(/^\(\d+\)\s*/,''))}`:`<b class="ok">SOP completed</b>${o.unobserved?.length?` <span class="faint">· step${o.unobserved.length>1?'s':''} ${o.unobserved.join(', ')} not captured between frames</span>`:''}`}</div>
+  <div class="sopsteps">${(o.steps||[]).map(x=>{const q=skip(x.n)?' (not captured)':unreached(x)?' (not reached)':'';
+    return `<span class="${q?'skip':x.ok?'ok':'bad'}" title="${esc(x.label)}${q}">${q?'–':x.ok?'✓':'✗'} ${x.n}</span>`;}).join('')}</div>
+  <div class="faint">NVIDIA SOP monitoring check · ${esc(o.by)}${o.latency?' · '+o.latency+' s':''}${o.misordered_detected?.length?' · out of order: '+o.misordered_detected.join(', '):''}</div></div>`; }
 
 function wilson(k,n,z=1.96){ if(!n) return [0,0]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [Math.max(0,c-h),Math.min(1,c+h)]; }
 

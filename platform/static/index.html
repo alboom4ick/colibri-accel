@@ -141,6 +141,72 @@ pre{font-family:var(--mono);color:var(--mute);border:1px solid var(--line)}
 .sopsteps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .sopsteps span{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
 </style>
+<style>
+/* ---- polish layer (presentational only) ---- */
+body{background:radial-gradient(900px 520px at 85% -10%,rgba(255,143,163,.09),transparent 60%),radial-gradient(800px 600px at -10% 10%,rgba(143,122,168,.12),transparent 60%),var(--bg);background-attachment:fixed}
+h2{font-weight:500;letter-spacing:-.03em}
+h2+.muted.small,h2+div.muted{margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.card h3{margin-bottom:2px}
+.card+.card{margin-top:0}
+.two>div>.card+.card,.two>div[style*="grid"]>.card{margin-top:0}
+.two>div:last-child:not(.card){display:grid;gap:14px;align-content:start}
+.btn{letter-spacing:-.005em}
+.btn.p:focus-visible,.btn:focus-visible{box-shadow:var(--ring)}
+#stop{border-color:rgba(255,143,163,.45);color:var(--rose)}
+#stop:hover:not(:disabled){background:rgba(255,143,163,.1);border-color:var(--rose)}
+/* live view */
+#live h2{margin-bottom:4px}
+#live .two{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){#live .two{grid-template-columns:minmax(0,1fr)}}
+.cam{aspect-ratio:16/10;background:radial-gradient(120% 90% at 50% 0%,#2a1a33,var(--deep) 70%);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 30px 60px -36px rgba(0,0,0,.9)}
+.cam:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(247,238,245,.05) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.cam video{display:block}
+.cam .ov{left:14px;top:14px;flex-wrap:wrap;right:14px}
+.cam .none{font-size:15px}
+.pipe{margin-top:14px;padding:5px;border-radius:14px;background:var(--deep);border:1px solid var(--line);gap:5px}
+.pipe span{border-color:transparent;background:transparent;font-weight:500;padding:8px 4px}
+.pipe span.on{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 8px 26px -8px rgba(255,143,163,.95)}}
+#score{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px;row-gap:4px}
+#score .muted{font-size:13px}
+.trials{margin-top:0;gap:8px;max-height:560px;padding-right:2px}
+.trials:empty::before{content:"Waiting for the first trial…";display:block;padding:28px 16px;text-align:center;color:var(--faint);font-size:13.5px;border:1px dashed var(--line2);border-radius:12px}
+.trials li{animation:none;padding:12px 14px;grid-template-columns:40px 24px 1fr;line-height:1.5;transition:border-color .3s,background .3s}
+.trials li>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:600;background:rgba(247,238,245,.05);color:var(--faint)}
+.trials li>span.ok{background:rgba(143,227,176,.14);color:var(--ok)}
+.trials li>span.bad{background:rgba(255,143,163,.15);color:var(--rose)}
+.trials li .small.muted{margin-top:3px}
+.trials li.cur{box-shadow:0 10px 30px -22px rgba(255,143,163,.8)}
+.op{padding:18px;box-shadow:0 18px 40px -26px rgba(255,143,163,.6)}
+.op h3{display:flex;align-items:center;gap:8px}
+.op h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rose);animation:blink 1.2s ease-in-out infinite}
+.op .bar .btn{flex:1 1 200px}
+/* SOP chips */
+.sop{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(18,9,20,.65)}
+.sopsteps{gap:5px;margin:8px 0}
+.sopsteps span{font:500 11.5px var(--mono);padding:3px 9px}
+.sopsteps span.ok{background:rgba(143,227,176,.1);border-color:rgba(143,227,176,.28)}
+.sopsteps span.bad{background:rgba(255,143,163,.12);border-color:rgba(255,143,163,.4)}
+/* report */
+.card .score .big{font-size:clamp(64px,8vw,96px);font-weight:300;background:linear-gradient(180deg,var(--rose2),var(--rose) 60%,#e67891);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .score{gap:20px;align-items:center}
+.modes>div{padding:10px 12px;border-left:2px solid var(--rose);background:rgba(18,9,20,.45);border-radius:0 10px 10px 0}
+.modes>div .small{margin-top:3px}
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.thumb{border-radius:14px;box-shadow:0 14px 30px -24px rgba(0,0,0,.8)}
+.thumb:has(b.ok){border-top:2px solid rgba(143,227,176,.55)}
+.thumb:has(b.bad){border-top:2px solid rgba(255,143,163,.6)}
+.thumb div{padding:11px 12px;line-height:1.5}
+.thumb>div>b{font-family:var(--mono);font-size:12.5px;margin-right:4px}
+.thumb .ph{background:repeating-linear-gradient(135deg,var(--deep) 0 10px,#170c1a 10px 20px)}
+.thumb .sop{padding:8px 9px}
+/* view entrance (only fires when a new view replaces #view content) */
+#view>#live{animation:enter .4s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:720px){.card{padding:16px}.trials li{grid-template-columns:34px 24px 1fr;padding:11px 12px}.thumbs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#score{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header class="top">

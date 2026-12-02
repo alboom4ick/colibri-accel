@@ -4,3 +4,5 @@ __pycache__/
 img.png
 *.log
 station/.env
+.env
+.env.*

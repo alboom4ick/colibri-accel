@@ -621,3 +621,20 @@ def platform_app(): return FileResponse(ROOT / "static" / "index.html")
 
 @app.get("/slides")
 def slides(): return FileResponse(ROOT / "static" / "slides.html")
+
+
+@app.get("/notebook")
+def notebook_page(): return FileResponse(ROOT / "static" / "notebook.html")
+
+
+@app.get("/api/notebook/{name}")
+def notebook_file(name: str):
+    f = ROOT / "notebooks" / name
+    if name != "ned2_demo.ipynb" or not f.exists(): raise HTTPException(404)
+    return FileResponse(f, media_type="application/json")
+
+
+@app.get("/api/jupyter")
+def jupyter_link():
+    """URL of the Jupyter server (on the robot or the station laptop), if the owner set JUPYTER_URL. The token is never exposed."""
+    return {"url": os.getenv("JUPYTER_URL", "")}

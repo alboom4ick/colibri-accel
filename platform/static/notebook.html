@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colibri · Demo notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150b18;--panel:#1d1122;--deep:#100713;--ink:#f6eef4;--mute:#b9a8c3;--rose:#ff8fa3;--line:rgba(246,238,244,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none}header .brand{font:500 18px "Inter Tight",Inter,sans-serif}header .brand span{color:var(--rose)}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1{font:500 32px/1.15 "Inter Tight",Inter,sans-serif;margin:.2em 0 .4em}h2{font:500 22px "Inter Tight",Inter,sans-serif;margin:1.6em 0 .3em}
+.md p,.md li{color:var(--mute)}.md blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--rose);background:var(--panel);color:var(--mute)}
+code{font:13px ui-monospace,Menlo,Consolas,monospace}.md code{background:var(--panel);padding:1px 5px;border-radius:4px;color:var(--ink)}
+pre{margin:10px 0 18px;padding:14px 16px;background:var(--deep);border:1px solid var(--line);border-radius:8px;overflow:auto;position:relative}
+pre code{color:#e8dff0;white-space:pre}.k{color:#ff8fa3}.s{color:#8fe3b0}.c{color:#8d7b99}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}.bar a{font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.bar .p{background:var(--rose);color:#2a0f17;border-color:var(--rose)}
+.cp{position:absolute;top:8px;right:8px;font:12px Inter;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">colibri<span>.</span></a><a href="/app">Open the platform</a></header>
+<main>
+  <div id="nb">Loading notebook…</div>
+  <div class="bar"><a class="p" href="/api/notebook/ned2_demo.ipynb" download>Download .ipynb</a><a href="#" id="jup" hidden target="_blank" rel="noopener">Open in Jupyter</a></div>
+</main>
+<script>
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function inline(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')}
+function mdToHtml(src){
+  const out=[];let list=false;
+  for(const line of src.split('\n')){
+    let m;
+    if(m=line.match(/^(#{1,3})\s+(.*)/)){if(list){out.push('</ul>');list=false}out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`)}
+    else if(m=line.match(/^>\s?(.*)/)){out.push(`<blockquote>${inline(m[1])}</blockquote>`)}
+    else if(m=line.match(/^[-*]\s+(.*)/)){if(!list){out.push('<ul>');list=true}out.push(`<li>${inline(m[1])}</li>`)}
+    else if(line.trim()===''){if(list){out.push('</ul>');list=false}}
+    else{out.push(`<p>${inline(line)}</p>`)}
+  }
+  if(list)out.push('</ul>');return out.join('')
+}
+function hl(src){
+  // single pass so the markup we add is never re-highlighted
+  const re=/(#[^\n]*)|("[^"\n]*"|'[^'\n]*')|\b(import|from|def|return|for|in|with|as|if|else|True|False|None|print)\b/g;
+  let out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index));
+    const cls=m[1]?'c':m[2]?'s':'k';
+    out+=`<span class="${cls}">${esc(m[0])}</span>`;last=re.lastIndex;
+  }
+  return out+esc(src.slice(last));
+}
+fetch('/api/notebook/ned2_demo.ipynb').then(r=>r.json()).then(nb=>{
+  const root=document.getElementById('nb');root.innerHTML='';
+  for(const c of nb.cells){
+    const src=c.source.join('');
+    if(c.cell_type==='markdown'){const d=document.createElement('div');d.className='md';d.innerHTML=mdToHtml(src);root.appendChild(d)}
+    else{const p=document.createElement('pre');p.innerHTML='<button class="cp">copy</button><code>'+hl(src)+'</code>';
+      p.querySelector('button').onclick=e=>{navigator.clipboard.writeText(src);e.target.textContent='copied';setTimeout(()=>e.target.textContent='copy',1200)};root.appendChild(p)}
+  }
+}).catch(e=>{document.getElementById('nb').textContent='Could not load the notebook: '+e});
+fetch('/api/jupyter').then(r=>r.json()).then(j=>{if(j.url){const a=document.getElementById('jup');a.href=j.url;a.hidden=false}}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@
 Safety by design: renters never send raw coordinates. They can only call named, owner-taught waypoints (slots.json),
 every waypoint is checked against joint limits, and there is an e-stop and a lease check on every motion call.
 """
-import json, os, threading, time, urllib.request
+import json, os, socket, subprocess, threading, time, urllib.request
 from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import Response
@@ -117,6 +117,63 @@ def pick_place(src: str, dst: str):
         state["gripper"] = "open"
         r.move(SLOTS["home"]["hover"]); state["at"] = "home"
     motion(f); return {"ok": True, "src": src, "dst": dst}
+
+
+# ---- teleop: small relative joint steps + gripper. Same safety rules as everything else: e-stop, one motion at a time,
+# joint limits checked on the TARGET, and a hard cap per step. No raw coordinates, no scripts.
+MAX_STEP = 0.10          # rad per call (~6 deg); the UI repeats calls for continuous motion
+
+
+@app.post("/teleop/jog")
+def teleop_jog(joint: int, delta: float):
+    if not 1 <= joint <= 6: raise HTTPException(422, "joint must be 1..6")
+    delta = max(-MAX_STEP, min(MAX_STEP, delta))
+    def f(r):
+        q = list(r.joints()); q[joint - 1] += delta
+        check(q); r.move(q); state["at"] = "teleop"
+    motion(f); return {"ok": True, "joint": joint, "delta": delta}
+
+
+@app.post("/teleop/gripper")
+def teleop_gripper(close: bool):
+    def f(r): r.grip(close); state["gripper"] = "closed" if close else "open"
+    motion(f); return {"ok": True, "gripper": state["gripper"]}
+
+
+# ---- Jupyter on the Ned2 (for running scripts/simulations ON the robot). Start/stop go over SSH, which needs key login
+# (see station/jupyter.ps1, which installs the key once). Jupyter itself is token-protected and listens on the robot only.
+JUPYTER_PORT = int(os.getenv("JUPYTER_PORT", "8888"))
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", f"niryo@{ROBOT_IP}"]
+
+
+def jupyter_up():
+    if MOCK: return state.get("jupyter_mock", False)
+    try: socket.create_connection((ROBOT_IP, JUPYTER_PORT), timeout=2).close(); return True
+    except OSError: return False
+
+
+def ssh(cmd):
+    if MOCK:
+        state["jupyter_mock"] = "start" in cmd; return "mock"
+    p = subprocess.run(SSH + [cmd], capture_output=True, text=True, timeout=60)
+    if p.returncode: raise HTTPException(502, f"ssh failed (key login set up?): {(p.stderr or p.stdout).strip()[:300]}")
+    return p.stdout.strip()
+
+
+@app.get("/jupyter")
+def jupyter_status():
+    return {"running": jupyter_up(), "url": f"http://{ROBOT_IP}:{JUPYTER_PORT}/", "port": JUPYTER_PORT}
+
+
+@app.post("/jupyter/start")
+def jupyter_start():
+    if not jupyter_up(): ssh("bash ~/jupyter_start.sh start")
+    return jupyter_status()
+
+
+@app.post("/jupyter/stop")
+def jupyter_stop():
+    ssh("bash ~/jupyter_start.sh stop"); return jupyter_status()
 
 
 @app.post("/estop")

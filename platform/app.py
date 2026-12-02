@@ -14,6 +14,7 @@ import base64, json, math, os, random, re, threading, time, uuid, urllib.parse, 
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 ROOT = Path(__file__).parent
@@ -31,6 +32,8 @@ START, TARGET, BESIDE = os.getenv("START_SLOT", "A1"), os.getenv("TARGET_SLOT", 
 FAIL_RATE = float(os.getenv("DEMO_FAIL_RATE", "0.3"))      # how often the staged "renter model" fails
 OP_TIMEOUT = float(os.getenv("OPERATOR_TIMEOUT", "25"))     # seconds before an unattended operator reset runs
 SLOT_DESC = {START: "start pad (where the cube starts)", TARGET: "inside the bowl", BESIDE: "on the table next to the bowl"}
+SLOT_XY = {START: (-15, 6), TARGET: (14, 2), BESIDE: (14, 14)}   # cm on the 60x40 table, x right, y toward the front (3D preview)
+SLOT_SHORT = {START: "start pad", TARGET: "bowl", BESIDE: "beside bowl"}
 
 BENCHES = [
     {"id": "OWN-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Berlin, our room", "price": 6, "reliability": 98, "next": "now", "live": True},
@@ -44,6 +47,7 @@ TASKS = [
 ]
 
 app = FastAPI(title="colibri-platform")
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 RUNS, FRAMES, OP_EVENTS = {}, {}, {}
 
 
@@ -133,7 +137,9 @@ def parse_task(t: TaskIn):
         prompt = (f"A renter describes a robot test task: \"{t.text}\".\nThe bench has one cube and one bowl. Named positions: "
                   + json.dumps(SLOT_DESC) + ".\nReturn ONLY JSON with keys: name (3-5 words), object, start_slot, target_slot "
                   "(both must be one of the named positions), success_rule (one sentence a camera judge can check), "
-                  "time_limit_s (10-60), variation (one short phrase). If the task cannot be done with these objects, "
+                  "time_limit_s (10-60), variation (one short phrase), cube_color (CSS color name or hex), "
+                  "randomize (true if the start position should vary between trials; default true), random_radius_cm (0-6). "
+                  "If the task cannot be done with these objects, "
                   "set name to \"unsupported\" and explain in success_rule.")
         try:
             out, lat, _ = nb([{"role": "system", "content": "You convert robot test requests into strict bench specs. Output JSON only."},
@@ -144,7 +150,22 @@ def parse_task(t: TaskIn):
         except Exception as e:
             spec["by"] = f"template (nemotron error: {str(e)[:120]})"
     spec["slots"] = SLOT_DESC
+    spec["layout"] = make_layout(spec)
     return spec
+
+
+def make_layout(spec):
+    """Scene for the 3D preview: Nemotron's spec placed on the bench's taught positions."""
+    sx, sy = SLOT_XY.get(spec.get("start_slot"), SLOT_XY[START])
+    bx, by = SLOT_XY[TARGET]
+    try: radius = max(0.0, min(6.0, float(spec.get("random_radius_cm", 4))))
+    except (TypeError, ValueError): radius = 4.0
+    color = str(spec.get("cube_color") or "#e5484d")[:20]
+    return {"table": {"w": 60, "d": 40},
+            "slots": {k: {"x": x, "y": y, "label": SLOT_SHORT[k]} for k, (x, y) in SLOT_XY.items()},
+            "objects": [{"id": "bowl", "type": "bowl", "x": bx, "y": by, "slot": TARGET},
+                        {"id": "cube", "type": "cube", "color": color, "x": sx, "y": sy, "slot": spec.get("start_slot", START)}],
+            "random": {"on": spec.get("randomize", True) is not False, "radius": radius or 4.0, "seed": 7, "trials": 10}}
 
 
 # ---------- judge ----------
@@ -481,4 +502,8 @@ def tasks(): return TASKS
 
 
 @app.get("/")
-def index(): return FileResponse(ROOT / "static" / "index.html")
+def index(): return FileResponse(ROOT / "static" / "landing.html")
+
+
+@app.get("/app")
+def platform_app(): return FileResponse(ROOT / "static" / "index.html")

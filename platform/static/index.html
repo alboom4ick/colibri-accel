@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colibri · robot benches</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f1f;--ink:#f7eef5;--mute:#c3b2cd;--rose:#ff8fa3;--dusk:#8f7aa8;--panel:#241629;--deep:#130a17;--line:#3e2b47;--ok:#8fe3b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+h2{font-weight:400;font-size:30px;margin-bottom:6px}
+h3{font-size:17px;font-weight:600}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.brand{font:600 20px "Inter Tight",sans-serif}.brand span{color:var(--rose)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pill.on{border-color:var(--rose);color:var(--ink)}
+.steps{display:flex;gap:6px;padding:12px max(4vw,16px);flex-wrap:wrap}
+.steps span{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--deep);color:var(--mute)}
+.steps span.cur{background:var(--rose);color:#2a0d16;font-weight:600}
+main{padding:8px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
+.sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;color:var(--ink);font:inherit}
+button.card{cursor:pointer}button.card:hover,button.card:focus-visible{border-color:var(--rose);outline:none}
+.card.sel{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset}
+.card .row{display:flex;justify-content:space-between;gap:8px}
+.muted{color:var(--mute)}.small{font-size:13px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--deep);color:var(--mute);white-space:nowrap}
+.tag.live{background:var(--rose);color:#2a0d16;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font:500 14px Inter,sans-serif;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg)}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--rose);border-color:var(--rose);color:#2a0d16}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+textarea,select,input[type=text],input[type=number]{font:16px Inter,sans-serif;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.spec dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0}
+.spec dt{color:var(--mute)}.spec dd{margin:0}
+.by{font-size:12px;color:var(--rose)}
+.cam{position:relative;background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .ov{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.cam .none{color:var(--mute);text-align:center;padding:20px}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.pipe span{text-align:center;font-size:13px;padding:8px 4px;border-radius:8px;background:var(--deep);color:var(--mute)}
+.pipe span.on{background:var(--rose);color:#2a0d16;font-weight:600}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font:300 56px/1 "Inter Tight",sans-serif;color:var(--rose)}
+.trials{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;max-height:520px;overflow:auto}
+.trials li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:42px 22px 1fr;gap:8px;align-items:start}
+.trials li.cur{border-color:var(--rose)}
+.ok{color:var(--ok)}.bad{color:var(--rose)}
+.op{background:#3a1a2a;border:1px solid var(--rose);border-radius:14px;padding:14px;margin-top:12px}
+.op .bar{margin-top:10px}
+.modes{display:grid;gap:10px;margin-top:12px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.thumb{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.thumb img,.thumb .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--deep)}
+.thumb div{padding:8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">colibri<span>.</span></div>
+  <div class="muted small">Rent a real robot bench. Run your model. Get a trusted score.</div>
+  <div class="pills" id="pills"></div>
+</div>
+<div class="steps" id="steps"></div>
+<main id="view"></main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = async (p, o) => { const r = await fetch(p, o && {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(o)}); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const S = {step:0, mode:'managed', session:null, benches:[], tasks:[], bench:null, filter:'All', taskText:'', spec:null, model:'lerobot/act_ned2_cube_bowl', where:'nebius', trials:10, run:null, status:null};
+const FLOW = {managed:['Robot','Mode','Task','Model','Review','Live run','Report'], raw:['Robot','Mode','Raw session']};
+const flow = () => FLOW[S.mode];
+const cur = () => flow()[S.step];
+
+const pills = () => { const s = S.status; if (!s) return;
+  $('#pills').innerHTML = `<span class="pill ${s.station==='live'?'on':''}">Station: ${esc(s.station)}</span>
+  <span class="pill ${s.nemotron?'on':''}">Judge: ${s.nemotron ? 'NVIDIA Nemotron · Nebius Token Factory' : 'mock (no API key)'}</span>`; };
+const steps = () => { $('#steps').innerHTML = flow().map((n,i) => `<span class="${i===S.step?'cur':''}">${n}</span>`).join(''); };
+const go = name => { S.step = Math.max(0, flow().indexOf(name)); render(); };
+
+function render(){ steps(); pills(); ({'Robot':vBench,'Mode':vMode,'Task':vTask,'Model':vModel,'Review':vReview,'Live run':vLive,'Report':vReport,'Raw session':vRaw})[cur()](); }
+
+function vBench(){
+  const arms = ['All', ...new Set(S.benches.map(b=>b.arm))];
+  const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter);
+  $('#view').innerHTML = `<h2>Choose a robot</h2><p class="sub">Every bench uses the same kit: fixed cameras, light, objects and a safety box.</p>
+  <div class="chips">${arms.map(a=>`<button class="chip ${a===S.filter?'on':''}" data-f="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+  <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}">
+    <div class="row"><h3>${esc(b.arm)}</h3><span class="tag ${b.live?'live':''}">${b.live?'live':'next: '+esc(b.next)}</span></div>
+    <div class="muted small">${esc(b.id)} · ${esc(b.where)}</div>
+    <div class="small" style="margin-top:10px">${esc(b.gripper)} · cameras ${esc(b.cams)}</div>
+    <div class="row small" style="margin-top:8px"><span>Reliability ${b.reliability}%</span><b>$${b.price} / trial</b></div></button>`).join('')}</div>
+  <div class="bar"><button class="btn p" id="next" ${S.bench?'':'disabled'}>Continue with ${S.bench?esc(S.bench.id):'a bench'}</button></div>`;
+  document.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{S.filter=e.dataset.f; render();});
+  document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{S.bench=S.benches.find(b=>b.id===e.dataset.b); render();});
+  $('#next').onclick=()=>go('Mode');
+}
+
+function vTask(){
+  const sp = S.spec;
+  $('#view').innerHTML = `<h2>Describe the task</h2><p class="sub">Pick one from the library or write it in your own words. Nemotron turns it into a bench spec with a success rule that is agreed before the run.</p>
+  <div class="two"><div>
+    <div class="chips">${S.tasks.map(t=>`<button class="chip" data-t="${esc(t.text)}">${esc(t.name)}</button>`).join('')}</div>
+    <label for="tt">Task<textarea id="tt" placeholder="e.g. put the red cube in the bowl">${esc(S.taskText)}</textarea></label>
+    <div class="bar"><button class="btn" id="parse">Build spec with Nemotron</button></div>
+  </div>
+  <div class="card spec">${sp ? `<div class="row"><h3>${esc(sp.name)}</h3><span class="by">${esc(sp.by)}${sp.latency?' · '+sp.latency+' s':''}</span></div>
+    <dl><dt>Object</dt><dd>${esc(sp.object)}</dd><dt>Start</dt><dd>${esc(sp.slots?.[sp.start_slot]||sp.start_slot)}</dd>
+    <dt>Target</dt><dd>${esc(sp.slots?.[sp.target_slot]||sp.target_slot)}</dd><dt>Time limit</dt><dd>${esc(sp.time_limit_s)} s per trial</dd>
+    <dt>Variation</dt><dd>${esc(sp.variation)}</dd></dl>
+    <label for="rule" style="margin-top:12px">Success rule (the judge checks this)<textarea id="rule">${esc(sp.success_rule)}</textarea></label>`
+    : `<div class="muted">The spec preview appears here.</div>`}</div></div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next" ${sp?'':'disabled'}>Continue</button></div>`;
+  document.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{S.taskText=e.dataset.t; $('#tt').value=S.taskText;});
+  $('#parse').onclick=async()=>{ S.taskText=$('#tt').value.trim(); if(!S.taskText) return; $('#parse').disabled=true; $('#parse').textContent='Nemotron is reading the task…';
+    try{ S.spec = await api('/api/task/parse',{text:S.taskText}); }catch(e){ alert(e.message); } render(); };
+  if ($('#rule')) $('#rule').oninput=e=>{S.spec.success_rule=e.target.value;};
+  $('#back').onclick=()=>go('Mode'); $('#next').onclick=()=>go('Model');
+}
+
+function vModel(){
+  $('#view').innerHTML = `<h2>Connect your model</h2><p class="sub">Your model's actions stream to the arm; we never need your training data.</p>
+  <div class="two"><div style="display:grid;gap:14px">
+    <label for="mdl">Model (Hugging Face id, container or endpoint)<input type="text" id="mdl" value="${esc(S.model)}"></label>
+    <div class="chips">${[['nebius','Run on Nebius GPU'],['own','My own server (model stays with me)']].map(([k,n])=>`<button class="chip ${S.where===k?'on':''}" data-w="${k}">${n}</button>`).join('')}</div>
+    <label for="nt">Number of trials<input type="number" id="nt" min="1" max="50" value="${S.trials}"></label>
+  </div>
+  <div class="card"><h3>Compatibility check</h3>
+    <div class="small" style="margin-top:8px;display:grid;gap:6px">
+      <div><span class="ok">✓</span> Arm: ${esc(S.bench.arm)} (6 joints + gripper)</div>
+      <div><span class="ok">✓</span> Cameras: ${esc(S.bench.cams)}</div>
+      <div><span class="ok">✓</span> Safety: named positions only, speed capped, e-stop armed</div>
+    </div></div></div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">Review</button></div>`;
+  document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{S.model=$('#mdl').value; S.trials=+$('#nt').value; S.where=e.dataset.w; render();});
+  $('#back').onclick=()=>go('Task'); $('#next').onclick=()=>{S.model=$('#mdl').value.trim()||S.model; S.trials=Math.max(1,Math.min(50,+$('#nt').value||10)); go('Review');};
+}
+
+function vReview(){
+  const cost = S.trials*S.bench.price, mins = Math.ceil(S.trials*45/60);
+  $('#view').innerHTML = `<h2>Review and start</h2><div class="card spec" style="max-width:640px"><dl>
+    <dt>Bench</dt><dd>${esc(S.bench.id)} · ${esc(S.bench.arm)} · ${esc(S.bench.where)}</dd>
+    <dt>Task</dt><dd>${esc(S.spec.name)}</dd><dt>Success rule</dt><dd>${esc(S.spec.success_rule)}</dd>
+    <dt>Model</dt><dd>${esc(S.model)} · ${S.where==='nebius'?'Nebius GPU':'your server'}</dd>
+    <dt>Trials</dt><dd>${S.trials} × ${esc(S.spec.time_limit_s)} s</dd><dt>Estimate</dt><dd>about ${mins} min · $${cost}</dd></dl></div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="start">Start run</button><button class="btn" disabled>Schedule for tonight</button></div>`;
+  $('#back').onclick=()=>go('Model');
+  $('#start').onclick=async()=>{ $('#start').disabled=true; const {id}=await api('/api/runs',{bench:S.bench.id,model:S.model,trials:S.trials,spec:S.spec}); S.run={id,trials:[]}; go('Live run'); poll(); };
+}
+
+function vMode(){
+  const m=[['managed','Managed run','You send a model and a task. We set up the scene, run every trial, judge it with Nemotron, reset between trials and send a report.',`$${S.bench.price} per trial`],
+           ['raw','Raw access','You drive the bench yourself for a booked time: live cameras, an API key, named moves, e-stop. Ask Nemotron to check the scene or an operator to reset whenever you want.',`$${(S.bench.price/2).toFixed(2)} per minute`]];
+  $('#view').innerHTML=`<h2>How do you want to use ${esc(S.bench.id)}?</h2><p class="sub">Same bench, same safety box. Pick who drives.</p>
+  <div class="grid">${m.map(([k,n,d,p])=>`<button class="card ${S.mode===k?'sel':''}" data-m="${k}"><div class="row"><h3>${n}</h3><b class="small">${p}</b></div><p class="small muted" style="margin:8px 0 0">${d}</p></button>`).join('')}</div>
+  <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next">${S.mode==='raw'?'Book raw access':'Continue to task'}</button></div>`;
+  document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m; S.step=1; render();});
+  $('#back').onclick=()=>go('Robot');
+  $('#next').onclick=()=>go(S.mode==='raw'?'Raw session':'Task');
+}
+
+function camHTML(){ return S.status?.station==='live'
+  ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
+  : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; }
+
+let rawTimer=null;
+async function vRaw(){
+  if(!S.session){
+    $('#view').innerHTML=`<h2>Book raw access on ${esc(S.bench.id)}</h2><p class="sub">You control the arm through named moves; the safety box enforces limits and the e-stop.</p>
+    <div class="card spec" style="max-width:560px"><label for="mins">Minutes<input type="number" id="mins" min="5" max="240" value="30"></label>
+    <div class="small muted" style="margin-top:10px">Billed per minute used, $${(S.bench.price/2).toFixed(2)}/min. Operator resets included.</div></div>
+    <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="book">Start session</button></div>`;
+    $('#back').onclick=()=>go('Mode');
+    $('#book').onclick=async()=>{ $('#book').disabled=true; S.session=await api('/api/sessions',{bench:S.bench.id,minutes:+$('#mins').value||30}); vRaw(); };
+    return;
+  }
+  const s=S.session, slots=Object.entries(s.slots||{});
+  const opts=sel=>slots.map(([k,d])=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(k)} · ${esc(d)}</option>`).join('');
+  $('#view').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+    <div><h2>Raw session · ${esc(s.bench)}</h2><div class="muted small" id="meter"></div></div>
+    <div class="bar" style="margin:0"><button class="btn" id="estop">E-stop</button><button class="btn" id="end">End session</button></div></div>
+  <div class="two" style="margin-top:14px"><div><div class="cam" id="cam"></div>
+    <div class="card" style="margin-top:12px"><h3>API access</h3><div class="small muted" style="margin:6px 0">Drive the bench from your own code with the same moves as below.</div>
+<pre style="background:var(--deep);padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;margin:0">curl -X POST https://api.colibri.dev/v1/sessions/${esc(s.id)}/move \\
+  -H "Authorization: Bearer ${esc(s.key.slice(0,12))}…" \\
+  -d '{"src":"A1","dst":"A2"}'</pre></div></div>
+  <div style="display:grid;gap:12px">
+    <div class="card"><h3>Move</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <label for="src">Pick at<select id="src" class="sel">${opts('A1')}</select></label><label for="dst">Place at<select id="dst" class="sel">${opts('A2')}</select></label></div>
+      <div class="bar" style="margin-top:10px"><button class="btn p" id="mv">Pick and place</button><button class="btn" id="home">Home</button></div></div>
+    <div class="card"><h3>Check the scene with Nemotron</h3><label for="rule" style="margin-top:8px">Rule<input type="text" id="rule" value="The cube rests fully inside the bowl."></label>
+      <div class="bar" style="margin-top:10px"><button class="btn p" id="jd">Judge now</button><button class="btn" id="op">Request operator reset</button></div><div id="jv" class="small" style="margin-top:8px"></div></div>
+    <div class="card"><h3>Session log</h3><ul class="trials" id="slog" style="max-height:260px"></ul></div>
+  </div></div>`;
+  const act=async(btn,fn)=>{ btn.disabled=true; try{ await fn(); }catch(e){ $('#jv').textContent=e.message.slice(0,200); } btn.disabled=false; refresh(); };
+  $('#mv').onclick=()=>act($('#mv'),()=>api(`/api/sessions/${s.id}/move`,{src:$('#src').value,dst:$('#dst').value}));
+  $('#home').onclick=()=>act($('#home'),()=>api(`/api/sessions/${s.id}/move`,{home:true}));
+  $('#jd').onclick=()=>act($('#jd'),async()=>{ $('#jv').textContent='Nemotron is looking…'; const v=await api(`/api/sessions/${s.id}/judge`,{rule:$('#rule').value});
+    $('#jv').innerHTML=`<b class="${v.success?'ok':'bad'}">${v.success?'✓ rule met':'✗ rule not met'}</b> ${esc(v.reason)}<div class="muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''}</div>`; });
+  $('#op').onclick=()=>act($('#op'),()=>api(`/api/sessions/${s.id}/operator`,{}));
+  $('#estop').onclick=()=>api('/api/estop',{}).then(r=>{ $('#jv').textContent=r.ok?'E-stop engaged.':'E-stop sent (station simulated).'; });
+  $('#end').onclick=async()=>{ await api(`/api/sessions/${s.id}/end`,{}); await refresh(); clearInterval(rawTimer); rawTimer=null; $('#end').disabled=true; };
+  const refresh=async()=>{ try{ const d=await fetch(`/api/sessions/${s.id}`).then(r=>r.json()); S.session=d;
+    $('#meter').textContent=`${d.used_min} of ${d.minutes} min used · $${d.cost.toFixed(2)} so far${d.ended?' · ended':''}`;
+    $('#slog').innerHTML=d.log.map(l=>`<li style="grid-template-columns:70px 1fr"><span class="muted small">${new Date(l.t*1000).toLocaleTimeString()}</span><span>${esc(l.text)}</span></li>`).join(''); }catch(e){} };
+  const drawCam=()=>{ const c=$('#cam'); if(c) c.innerHTML=camHTML(); };
+  drawCam(); refresh(); clearInterval(rawTimer);
+  rawTimer=setInterval(()=>{ if(cur()!=='Raw session'){clearInterval(rawTimer);rawTimer=null;return;} drawCam(); refresh(); }, 1500);
+}
+
+let camTimer=null;
+const STAGES=['setup','run','judge','reset','operator'];
+function vLive(){
+  const r=S.run, k=r.trials.filter(t=>t.verdict?.success).length, d=r.trials.filter(t=>t.verdict).length;
+  const wo=r.waiting_operator;
+  if(!$('#live')){
+    $('#view').innerHTML=`<div id="live"><div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+      <div><h2>Live run · ${esc(S.spec.name)}</h2><div class="muted small">${esc(S.bench.id)} · ${esc(S.model)}</div></div>
+      <button class="btn" id="stop">Stop (e-stop)</button></div>
+      <div class="two" style="margin-top:14px"><div><div class="cam" id="cam"></div><div class="pipe" id="pipe"></div><div id="opbox"></div></div>
+      <div><div class="score" id="score"></div><ul class="trials" id="trials"></ul></div></div></div>`;
+    $('#stop').onclick=()=>api(`/api/runs/${r.id}/stop`,{});
+  }
+  const live = S.status?.station==='live';
+  if(!camTimer){ const draw=()=>{ const c=$('#cam'); if(!c){clearInterval(camTimer);camTimer=null;return;}
+      c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
+        : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
+    draw(); camTimer=setInterval(draw, 900); }
+  $('#pipe').innerHTML=['Set up','Run','Judge','Reset','Operator'].map((n,i)=>`<span class="${r.stage===STAGES[i]?'on':''}">${n}</span>`).join('');
+  const [lo,hi]=wilson(k,d);
+  $('#score').innerHTML=`<span class="big">${k}/${d}</span><span class="muted">trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span>`;
+  $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
+    return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}">${v?(v.success?'✓':'✗'):'…'}</span>
+    <div>${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
+    ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}</div></li>`;}).join('');
+  $('#opbox').innerHTML = wo ? `<div class="op"><h3>Operator: trial ${wo.trial} needs a reset</h3>
+    <div class="small" style="margin-top:4px">Judge: ${esc(wo.reason)}</div>
+    <div class="bar"><button class="btn p" data-src="A3">Return cube from beside bowl</button><button class="btn" data-src="A2">Return cube from bowl</button></div>
+    <div class="small muted" style="margin-top:6px">Runs automatically after ${wo.timeout}s if nobody clicks.</div></div>` : '';
+  document.querySelectorAll('[data-src]').forEach(e=>e.onclick=()=>api(`/api/runs/${r.id}/operator`,{src:e.dataset.src}).catch(()=>{}));
+}
+
+function vReport(){
+  const r=S.run, s=r.summary||{};
+  $('#view').innerHTML=`<h2>Report · ${esc(S.spec.name)}</h2><div class="muted small">${esc(S.bench.id)} · ${esc(S.model)} · run ${esc(r.id)}</div>
+  <div class="two" style="margin-top:16px"><div class="card">
+    <div class="score"><span class="big">${s.n?Math.round(s.k/s.n*100):0}%</span><span>${s.k} of ${s.n} trials succeeded<br><span class="muted">likely true rate ${Math.round((s.lo||0)*100)}–${Math.round((s.hi||0)*100)}%</span></span></div>
+    <p style="margin:14px 0 0">${esc(s.headline)}</p><div class="by" style="margin-top:6px">failure analysis: ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div></div>
+  <div class="card"><h3>Failure modes</h3><div class="modes">${(s.failure_modes||[]).map(m=>`<div><b>${esc(m.name)}</b> <span class="muted small">trials ${esc((m.trials||[]).join(', '))}</span><div class="small">${esc(m.explanation)}</div></div>`).join('')||'<div class="muted">None.</div>'}</div>
+    <h3 style="margin-top:14px">Next step</h3><div class="small">${esc(s.recommendation)}</div></div></div>
+  <h3 style="margin-top:22px">Every trial</h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
+    return `<div class="thumb">${(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
+    <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}</div></div>`;}).join('')}</div>
+  <div class="bar"><button class="btn p" id="again">New run</button></div>`;
+  $('#again').onclick=()=>{S.run=null; go('Robot');};
+}
+
+function wilson(k,n,z=1.96){ if(!n) return [0,0]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [Math.max(0,c-h),Math.min(1,c+h)]; }
+
+async function poll(){
+  try{ S.run = await api(`/api/runs/${S.run.id}`); }catch(e){}
+  if(S.run.done){ go('Report'); return; }
+  if(cur()==='Live run') vLive();
+  setTimeout(poll, 800);
+}
+
+(async()=>{ [S.benches,S.tasks,S.status]=await Promise.all([api('/api/benches'),api('/api/tasks'),api('/api/status')]);
+  S.bench=S.benches.find(b=>b.live); render(); setInterval(async()=>{ try{S.status=await api('/api/status'); pills();}catch(e){} }, 10000); })();
+}
+</script>
+</body>
+</html>

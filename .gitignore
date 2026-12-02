@@ -5,3 +5,5 @@ img.png
 *.log
 station/.env
 remote-station.md
+.env
+.env.*

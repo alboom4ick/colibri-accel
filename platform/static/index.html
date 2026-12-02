@@ -75,6 +75,10 @@ button.card:focus-visible{outline-offset:3px}
 .price span{font-weight:400;color:var(--mute);font-size:13.5px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
 .facts dt{color:var(--faint)}.facts dd{margin:0;color:var(--ink)}
+.vth{margin:-20px -20px 16px;aspect-ratio:16/9;background:var(--panel2);border-radius:12px 12px 0 0;overflow:hidden;border-bottom:1px solid var(--line)}
+.vth video{width:100%;height:100%;object-fit:cover;display:block}
+.gt{margin-top:4px;color:var(--mute)}.gt .agree{color:var(--ok)}
+.agreeline{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.agreeline b{font-weight:600}
 .avail{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;font-size:13.5px;color:var(--mute)}
 .avail::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .avail.on{color:var(--ink)}.avail.on::before{background:var(--ok)}
@@ -278,17 +282,26 @@ const go = name => { S.sceneCtl?.dispose?.(); S.sceneCtl=null; S.step = Math.max
 
 function render(){ steps(); pills(); ({'Robot':vBench,'Mode':vMode,'Task':vTask,'Model':vModel,'Review':vReview,'Live run':vLive,'Report':vReport,'Raw session':vRaw})[cur()](); }
 
+const MAN={};
+function manifest(id){ return MAN[id] ||= fetch(`/static/replays/${encodeURIComponent(id)}/manifest.json`).then(r=>r.ok?r.json():null).catch(()=>null); }
+function vThumbs(){ document.querySelectorAll('[data-vt]').forEach(el=>manifest(el.dataset.vt).then(m=>{ const d=m?.episodes?.[0]?.dir; if(!d||el.firstChild) return;
+  const base=`/static/replays/${encodeURIComponent(el.dataset.vt)}/${encodeURIComponent(d)}/`;
+  el.innerHTML=`<video src="${base}clip.mp4" poster="${base}f0.jpg" muted autoplay playsinline loop preload="metadata"></video>`; })); }
+function gtHTML(t){ const g=t.replay?.ground_truth; if(!g) return ''; const v=t.verdict; const lab=`Operator label: ${esc(g)}${t.replay.note?' · '+esc(t.replay.note):''}`;
+  if(!v) return `<div class="small gt">${lab}</div>`; const ok=(g==='success')===!!v.success;
+  return `<div class="small gt">${lab} · <span class="${ok?'agree':'bad'}">${ok?'Nemotron agrees':'Nemotron disagrees'}</span></div>`; }
 function vBench(){
   const arms = ['All', ...new Set(S.benches.map(b=>b.arm))];
-  const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter);
+  const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter).sort((a,b)=>(b.id==='HOF-1')-(a.id==='HOF-1'));
   $('#view').innerHTML = `<h2>Choose a robot</h2><p class="sub">Every bench has the same kit: fixed cameras, controlled light, standard objects and a safety box. Results compare across benches.</p>
   <div class="chips" role="group" aria-label="Filter by arm">${arms.map(a=>`<button class="chip ${a===S.filter?'on':''}" data-f="${esc(a)}" aria-pressed="${a===S.filter}">${esc(a)}</button>`).join('')}</div>
-  <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}" aria-pressed="${S.bench?.id===b.id}">
+  <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}" aria-pressed="${S.bench?.id===b.id}">${b.replay?`<div class="vth" data-vt="${esc(b.replay)}" aria-hidden="true"></div>`:''}
     <div class="row"><h3>${esc(b.arm)}</h3><span class="price">$${b.price}<span> / trial</span></span></div>
     <div class="muted small clip" title="${esc(b.where)}">${esc(b.id)} · ${esc(b.where.replace(/^Recorded: /,''))}</div>
     <dl class="facts"><dt>Gripper</dt><dd>${esc(b.gripper)}</dd><dt>Cameras</dt><dd>${esc(b.cams)}</dd><dt>Reliability</dt><dd>${b.reliability}%</dd></dl>
     <div class="avail ${b.live?'on':b.replay?'rec':''}">${b.live?'Available now · live arm':b.replay?'Available now · replay':'Next slot '+esc(b.next)}</div></button>`).join('')||'<div class="empty"><div><b>No benches for this arm</b>Try another filter.</div></div>'}</div>
   <div class="bar"><button class="btn p" id="next" ${S.bench?'':'disabled'}>Continue with ${S.bench?esc(S.bench.id):'a bench'}</button></div>`;
+  vThumbs();
   document.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{S.filter=e.dataset.f; render();});
   document.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{S.bench=S.benches.find(b=>b.id===e.dataset.b); render();});
   $('#next').onclick=()=>go('Mode');
@@ -453,7 +466,7 @@ function vLive(){
   const SL={setup:'Setting up the scene',run:'Model is running',judge:'Nemotron is judging',sop:'SOP review of the failed trial',reset:'Resetting the scene',operator:'Waiting for an operator',queued:'Queued'};
   $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
     return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}" aria-label="${v?(v.success?'Passed':'Failed'):'In progress'}">${v?(v.success?'✓':'✗'):'…'}</span>
-    <div>${t.replay?`<div class="task">Task: ${esc(t.replay.task)}${t.replay.staged_failure?'<span class="bad" style="display:block">Staged failure: real episode cut at 55%</span>':''}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(SL[t.status]||t.status)}…</span>`}
+    <div>${t.replay?`<div class="task">Task: ${esc(t.replay.task)}${t.replay.staged_failure?'<span class="bad" style="display:block">Staged failure: real episode cut at 55%</span>':''}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(SL[t.status]||t.status)}…</span>`}${gtHTML(t)}
     ${v?`<div class="small faint">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${v.needs_review?' · <span class="bad">needs human review</span>':''}${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
     ${t.status==='sop'?'<div class="small faint">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
   $('#opbox').innerHTML = wo ? `<div class="op" role="alert"><h3>Trial ${wo.trial} needs an operator reset</h3>
@@ -465,15 +478,16 @@ function vLive(){
 
 function vReport(){
   const r=S.run, s=r.summary||{};
+  const gt=r.trials.filter(t=>t.replay?.ground_truth&&t.verdict), ag=gt.filter(t=>(t.replay.ground_truth==='success')===!!t.verdict.success).length;
   $('#view').innerHTML=`<div class="runhead"><div><h2>Report: ${esc(S.spec.name)}</h2><div class="meta where">${esc(S.bench.id)} · ${esc(S.model)} · run ${esc(r.id)}</div></div></div>
   <div class="two" style="align-items:stretch"><div class="card">
     <div class="result"><span class="big">${s.n?Math.round(s.k/s.n*100):0}%</span><span class="lbl">${s.k} of ${s.n} trials passed<span class="muted small" style="display:block">Likely true rate ${Math.round((s.lo||0)*100)}–${Math.round((s.hi||0)*100)}% (95% interval)</span></span></div>
-    <p class="headline">${esc(s.headline)}</p><div class="by" style="margin-top:8px">Failure analysis by ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div></div>
+    <p class="headline">${esc(s.headline)}</p><div class="by" style="margin-top:8px">Failure analysis by ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div>${gt.length?`<p class="agreeline">Judge agreement with operator labels: <b>${ag} of ${gt.length}</b><span class="small muted" style="display:block">Nemotron's verdict compared with the human operator's label on each recorded take.</span></p>`:''}</div>
   <div class="card"><h3>Failure modes</h3><ul class="modes">${(s.failure_modes||[]).map(m=>`<li><div class="row"><b>${esc(m.name)}</b><span class="faint small" style="white-space:nowrap">Trial${(m.trials||[]).length>1?'s':''} ${esc((m.trials||[]).join(', '))}</span></div>${m.sop_step?`<div class="small bad">Fails at SOP step ${esc(String(m.sop_step).replace(/^\((\d+)\)\s*/,'$1: '))}</div>`:''}<div class="small muted">${esc(m.explanation)}</div></li>`).join('')||'<li class="muted small">No failures in this run.</li>'}</ul>
     <div class="next"><h3>Next step</h3><p>${esc(s.recommendation)}</p></div></div></div>
   <h3 style="margin-top:40px">Every trial <span class="faint" style="font-weight:400">· final frame and verdict</span></h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
     return `<div class="thumb">${t.replay?`<img src="${esc(t.replay.final)}" alt="Trial ${t.i} final frame" loading="lazy">`:(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame" loading="lazy">`:'<div class="ph">No frame captured</div>'}
-    <div><div class="th"><b>#${t.i}</b><span class="verdict ${v.success?'ok':'bad'}">${v.success?'✓ Passed':'✗ Failed'}</span></div>${esc(v.reason)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
+    <div><div class="th"><b>#${t.i}</b><span class="verdict ${v.success?'ok':'bad'}">${v.success?'✓ Passed':'✗ Failed'}</span></div>${esc(v.reason)}${gtHTML(t)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
   <div class="bar"><button class="btn p" id="again">New run</button></div>`;
   $('#again').onclick=()=>{S.run=null; go('Robot');};
 }

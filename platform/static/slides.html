@@ -138,26 +138,6 @@ td:first-child{color:var(--ink);font-weight:500;width:34%}
   <p style="margin-top:32px;font-size:22px">Built for reasoning models: observation before verdict, self-check against its own reported location, JSON repair and one retry, low confidence goes to a human.</p>
 </section>
 
-<!-- 7 · Measured -->
-<section class="slide">
-  <h2>Measured on our own arm.</h2>
-  <div class="grid2" style="align-items:start">
-    <div>
-      <div class="big ok">6 / 6</div>
-      <p class="lead" style="margin-top:24px">Nemotron's verdict agreed with the operator's real label on all 6 recordings from our Niryo Ned2, including 2 real failures: <span class="ink">"missed the grasp"</span> and <span class="ink">"cube dropped"</span>.</p>
-    </div>
-    <table>
-      <tr><th>Call on Token Factory</th><th>Time</th></tr>
-      <tr><td>Judge one trial</td><td>2–4 s</td></tr>
-      <tr><td>Task → spec</td><td>about 3 s</td></tr>
-      <tr><td>Failure report</td><td>2–4 s</td></tr>
-      <tr><td>SOP step labelling</td><td>6–13 s</td></tr>
-      <tr><td>Other arms, same prompts</td><td>Franka, xArm, SO-101 (public LeRobot data)</td></tr>
-    </table>
-  </div>
-  <p style="margin-top:auto;font-size:20px;color:var(--faint)">Small spot checks, not a benchmark yet. Next: a labelled evaluation set and a closed-model baseline on cost and latency.</p>
-</section>
-
 <!-- 9 · Business model -->
 <section class="slide dense">
   <h2>Business model: we take a cut of every robot trial.</h2>

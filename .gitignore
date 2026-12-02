@@ -7,3 +7,4 @@ station/.env
 remote-station.md
 .env
 .env.*
+!.env.example

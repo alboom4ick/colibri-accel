@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colibri · Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#150b18;--panel:#1d1122;--panel2:#25172b;--deep:#100713;
+  --ink:#f6eef4;--mute:#b9a8c3;--faint:#8d7b99;
+  --rose:#ff8fa3;--ok:#8fe3b0;--line:rgba(246,238,244,.08);--line2:rgba(246,238,244,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--deep);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#deck{width:1600px;height:900px;position:relative;transform-origin:center center}
+.slide{position:absolute;inset:0;background:var(--bg);padding:84px 104px 96px;display:none;flex-direction:column;border:1px solid var(--line)}
+.slide.on{display:flex}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08}
+h1{font-size:104px}
+h2{font-size:60px;margin-bottom:40px;max-width:1300px}
+h3{font-size:28px;margin-bottom:10px}
+p,li{font-size:26px;color:var(--mute);line-height:1.45}
+.lead{font-size:32px;color:var(--mute);max-width:1100px}
+.ink{color:var(--ink)}
+.rose{color:var(--rose)}
+.ok{color:var(--ok)}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Inter Tight";font-weight:600;font-size:30px;letter-spacing:-.02em}
+.brand span{color:var(--rose)}
+.foot{position:absolute;left:104px;right:104px;bottom:40px;display:flex;justify-content:space-between;color:var(--faint);font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;flex:1;min-height:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:32px}
+.card p{font-size:23px}
+ul.plain{list-style:none;display:grid;gap:16px}
+ul.plain li{padding-left:28px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:2px;background:var(--rose)}
+figure{display:flex;flex-direction:column;gap:12px;min-height:0}
+figure img,figure video{width:100%;border-radius:12px;border:1px solid var(--line2);object-fit:cover;background:#000;min-height:0}
+figcaption{font-size:18px;color:var(--faint)}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:16px 20px 16px 0;border-bottom:1px solid var(--line);font-size:22px;vertical-align:top}
+th{color:var(--faint);font-weight:500;font-size:18px}
+td:first-child{color:var(--ink);font-weight:500;width:34%}
+.big{font-family:"Inter Tight";font-size:150px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;color:var(--ink)}
+#nav{position:fixed;right:20px;bottom:16px;color:var(--faint);font-size:14px;user-select:none}
+#nav button{background:none;border:1px solid var(--line2);color:var(--mute);border-radius:8px;width:44px;height:44px;font-size:18px;cursor:pointer;margin-left:6px}
+#nav button:hover{color:var(--ink);border-color:var(--mute)}
+@media print{html,body{overflow:visible}#nav{display:none}#viewport{position:static;display:block}#deck{transform:none!important;height:auto}.slide{position:relative;display:flex;page-break-after:always;width:1600px;height:900px}}
+@page{size:1600px 900px;margin:0}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck">
+
+<!-- 1 · Title -->
+<section class="slide" style="justify-content:center">
+  <div class="brand" style="margin-bottom:56px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 15c4-1 6-4 7.5-8 .6-1.6 2.6-2 3.7-.7l.8 1 4-1.3-2.6 3.3c.4 4.8-3.2 8.7-8.4 8.7H5l3.5-2.2" stroke="#ff8fa3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.4" cy="8" r="1" fill="#ff8fa3"/></svg>colibri<span>.</span></div>
+  <h1>Real robots,<br>by the trial.</h1>
+  <p class="lead" style="margin-top:36px">A marketplace for robot test benches. Labs rent out idle arms; robot-AI teams test their models on them and get a judged, trusted score.</p>
+  <div class="foot"><span>Accel AI Innovate Berlin · Nebius Token Factory challenge</span><span>NVIDIA Nemotron on Nebius Token Factory</span></div>
+</section>
+
+<!-- 2 · Problem -->
+<section class="slide">
+  <h2>Testing a robot model on a real arm is slow, manual and hard to get.</h2>
+  <div class="grid2">
+    <ul class="plain">
+      <li><span class="ink">Teams without hardware</span> train models in simulation but can't afford the arm to test them on.</li>
+      <li><span class="ink">Labs with hardware</span> leave expensive arms idle most of the week.</li>
+      <li><span class="ink">Every trial needs a person</span> to watch it, decide pass or fail, write down why, and reset the scene by hand.</li>
+      <li><span class="ink">Scores don't compare</span> across labs: different cameras, lighting, objects and judging.</li>
+    </ul>
+    <figure>
+      <video src="/static/replays/HOF-1/ep_10/clip.mp4" poster="/static/replays/HOF-1/ep_10/f0.jpg" muted autoplay loop playsinline style="height:440px"></video>
+      <figcaption>Our Niryo Ned2 bench in Hof. A real failed trial: the cube is dropped. Today a person has to notice that, label it and reset it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3 · Solution -->
+<section class="slide">
+  <h2>Colibri is AWS for robot arms.</h2>
+  <div class="grid3">
+    <div class="card"><h3>Hosts</h3><p>Labs list an idle arm with our bench kit and set availability and price. They earn from hours the arm would sit unused.</p></div>
+    <div class="card"><h3>Bench kit</h3><p>Top and side cameras, light bar, safety box and a standard object set. Every bench looks the same, so scores compare.</p></div>
+    <div class="card"><h3>Renters</h3><p>Book a bench, connect a model and choose how to run it:</p><p class="ink" style="margin-top:12px">Managed runs · per trial<br>Raw access · per minute</p></div>
+  </div>
+  <p class="lead" style="margin-top:48px">In a managed run we do the work a person does today: run N trials, <span class="ink">judge each one, find why it failed, reset the scene</span>, and send a report.</p>
+</section>
+
+<!-- 4 · Product: task to spec -->
+<section class="slide">
+  <h2>Describe the task in plain words. Nemotron turns it into a test.</h2>
+  <div class="grid2">
+    <figure><img src="/static/shots/04-task.png" alt="Task step with the spec written by Nemotron" style="height:520px;object-position:top"><figcaption>Task → bench spec: start, target, a success rule a camera can check. Spec by Nemotron in about 3 s.</figcaption></figure>
+    <figure><img src="/static/shots/04-task-3d.png" alt="3D bench scene" style="height:520px;object-position:center 40%"><figcaption>The scene is placed on the arm's taught positions. Renters never send coordinates, only named positions.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 · Product: live run + report -->
+<section class="slide">
+  <h2>Nemotron judges every trial and finds the step that failed.</h2>
+  <div class="grid2">
+    <figure><img src="/static/shots/07-live-sop.png" alt="Live run" style="height:520px;object-position:top"><figcaption>Live run: robot video, Nemotron's verdict and reason, and the NVIDIA SOP step check.</figcaption></figure>
+    <figure><img src="/static/shots/08-report.png" alt="Report" style="height:520px;object-position:top"><figcaption>Report: success rate with its likely range, failure modes tied to their SOP step, what data to collect next.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 · Nemotron on Token Factory -->
+<section class="slide">
+  <h2>Two open NVIDIA Nemotron models on Nebius Token Factory run the loop.</h2>
+  <table>
+    <tr><th>Job</th><th>Model</th><th>What it decides</th></tr>
+    <tr><td>Task → bench spec</td><td>nemotron-3-super-120b-a12b</td><td>start, target, success rule, randomisation; places the 3D scene</td></tr>
+    <tr><td>Judge every trial</td><td>Nemotron-3.5-Super-VL</td><td>success or failure from camera frames, with reason and confidence</td></tr>
+    <tr><td>SOP review</td><td>Nemotron-3.5-Super-VL</td><td>labels frames with procedure steps (NVIDIA SOP monitoring blueprint) → the failing step</td></tr>
+    <tr><td>Reset decision</td><td>judge output → rules</td><td>scripted return, nothing, or call a remote operator</td></tr>
+    <tr><td>Failure report</td><td>nemotron-3-super-120b-a12b</td><td>failure modes and what training data to collect next</td></tr>
+  </table>
+  <p style="margin-top:32px;font-size:22px">Built for reasoning models: observation before verdict, self-check against its own reported location, JSON repair and one retry, low confidence goes to a human.</p>
+</section>
+
+<!-- 7 · Measured -->
+<section class="slide">
+  <h2>Measured on our own arm.</h2>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <div class="big ok">6 / 6</div>
+      <p class="lead" style="margin-top:24px">Nemotron's verdict agreed with the operator's real label on all 6 recordings from our Niryo Ned2, including 2 real failures: <span class="ink">"missed the grasp"</span> and <span class="ink">"cube dropped"</span>.</p>
+    </div>
+    <table>
+      <tr><th>Call on Token Factory</th><th>Time</th></tr>
+      <tr><td>Judge one trial</td><td>2–4 s</td></tr>
+      <tr><td>Task → spec</td><td>about 3 s</td></tr>
+      <tr><td>Failure report</td><td>2–4 s</td></tr>
+      <tr><td>SOP step labelling</td><td>6–13 s</td></tr>
+      <tr><td>Other arms, same prompts</td><td>Franka, xArm, SO-101 (public LeRobot data)</td></tr>
+    </table>
+  </div>
+  <p style="margin-top:auto;font-size:20px;color:var(--faint)">Small spot checks, not a benchmark yet. Next: a labelled evaluation set and a closed-model baseline on cost and latency.</p>
+</section>
+
+<!-- 8 · Business -->
+<section class="slide">
+  <h2>How we make money.</h2>
+  <div class="grid3">
+    <div class="card"><h3>Rentals</h3><p>Managed runs priced per trial, raw access per minute. <span class="ink">Hosts keep 65–80%</span>; we keep the rest.</p></div>
+    <div class="card"><h3>Bench kits</h3><p>Hosts buy the kit once to list an arm. It is also what makes every bench comparable.</p></div>
+    <div class="card"><h3>Why it scales</h3><p>Nemotron judges and decides resets; an operator steps in only when it is unsure, so one person covers many benches.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:40px;flex:none">
+    <div><h3>First hosts</h3><p>University robotics groups with idle arms, starting with our Ned2 in Hof.</p></div>
+    <div><h3>First renters</h3><p>Seed-stage robot-AI startups without hardware, and labs that need another arm type.</p></div>
+  </div>
+</section>
+
+<!-- 9 · Responsible design -->
+<section class="slide">
+  <h2>Safe by design.</h2>
+  <ul class="plain" style="max-width:1250px">
+    <li>Renters never send code or coordinates, only named moves to positions the owner taught.</li>
+    <li>The station enforces one motion at a time, e-stop, token auth and session limits, so a wrong model answer can't move the arm outside its safe range.</li>
+    <li>Every verdict carries a reason, a confidence and the frame it judged; below 0.6 confidence a human reviews it.</li>
+    <li>Camera frames are used only during the renter's session; we store no personal data.</li>
+  </ul>
+</section>
+
+<!-- 10 · Close -->
+<section class="slide" style="justify-content:center">
+  <div class="brand" style="margin-bottom:48px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 15c4-1 6-4 7.5-8 .6-1.6 2.6-2 3.7-.7l.8 1 4-1.3-2.6 3.3c.4 4.8-3.2 8.7-8.4 8.7H5l3.5-2.2" stroke="#ff8fa3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14.4" cy="8" r="1" fill="#ff8fa3"/></svg>colibri<span>.</span></div>
+  <h1 style="font-size:88px">Hosts earn from idle arms.<br>Renters test on real hardware.</h1>
+  <p class="lead" style="margin-top:40px">Try it: <span class="ink">colibri-accel.vercel.app</span> · code: <span class="ink">github.com/alboom4ick/colibri-accel</span></p>
+  <div class="foot"><span>NVIDIA Nemotron on Nebius Token Factory</span><span>Thank you</span></div>
+</section>
+
+</div></div>
+<div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">‹</button><button id="next" aria-label="Next slide">›</button></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')], deck=document.getElementById('deck');
+let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.getElementById('count').textContent=(i+1)+' / '+slides.length;history.replaceState(null,'','#'+(i+1));
+  slides[i].querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})});}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();show(i);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+  if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}
+  if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);if(e.key==='f')document.documentElement.requestFullscreen?.();});
+document.getElementById('next').onclick=()=>show(i+1);document.getElementById('prev').onclick=()=>show(i-1);
+</script>
+</body>
+</html>

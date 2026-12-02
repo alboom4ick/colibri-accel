@@ -617,3 +617,7 @@ def index(): return FileResponse(ROOT / "static" / "landing.html")
 
 @app.get("/app")
 def platform_app(): return FileResponse(ROOT / "static" / "index.html")
+
+
+@app.get("/slides")
+def slides(): return FileResponse(ROOT / "static" / "slides.html")

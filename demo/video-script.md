@@ -10,8 +10,8 @@ space, one continuous camera, shots that transform into each other.
 | Product | Colibri: rent a standardised real robot bench by the trial; NVIDIA Nemotron on Nebius Token Factory judges every trial and finds the failing step |
 | Audience | Hackathon judges (Accel × Nebius Token Factory), then robot-AI startups and university labs |
 | Format | **Horizontal 16:9, 1920×1080, 25 fps**, ends on the lock-up (no loop: it plays in a presentation) |
-| Length | about 45 s |
-| Voice-over | yes, one read (the script below, about 105 words) |
+| Length | about 60 s (business story + product); a 45 s cut is described under the voice-over |
+| Voice-over | yes, one read (the script below, about 140 words) |
 | Tone | calm, confident, precise. No hype, no invented numbers |
 | Palette / type | plum `#160d1c` background, rose accent, green for pass; Inter Tight for headings, Inter for body (as in `platform/static/landing.html`) |
 
@@ -28,33 +28,57 @@ space, one continuous camera, shots that transform into each other.
 Before building the live-run and report shots, run one real **HOF-1** run so the on-screen verdicts, latencies and SOP steps are
 Nemotron's actual output, not invented: `POST /api/runs` with `{"bench":"HOF-1","trials":6,...}`, or click through `/app`.
 
-## Storyboard (about 45 s)
+## The story in one line
+
+Robot arms sit idle in labs while robot-AI teams can't afford hardware. **Colibri is the AWS of robot arms:** labs list their idle arms
+with our bench kit and earn from every rental; renters run their models on a standard bench and get a judged, trusted score.
+Nemotron on Nebius Token Factory is what makes a bench run without a person standing next to it.
+
+## Business points the film must land
+
+| Point | How it shows |
+|---|---|
+| Two-sided marketplace | supply (labs with idle arms) and demand (teams with models, no arms) are both on screen |
+| Hosts earn | a host dashboard card: arm listed, idle hours turned into rentals, **hosts keep 65–80%** |
+| The bench kit is the standard | the kit pieces (top camera, side camera, light bar, safety box, object set) snap onto the arm; every bench looks the same, so scores are comparable |
+| Two ways to pay | **Managed runs, per trial** (we run N trials, judge, reset, report) · **Raw access, per minute** |
+| Why it scales | Nemotron judges and decides resets; a remote operator steps in only when it is unsure, so one operator covers many benches |
+| How we earn | our cut of every rental + bench kit sales |
+
+## Storyboard (about 60 s)
 
 | # | Time | Shot (what we see) | On-screen text | Moves | Becomes |
 |---|---|---|---|---|---|
-| 1 | 0–5 s | Our Ned2 top-camera clip (HOF-1 ep_24) plays on a floating panel in dark space; a second, smaller panel shows a timer and a hand-written tally "✓ ✓ ✗ ?" | — | slow push-in on the panel | the panel shrinks into one card of a grid |
-| 2 | 5–10 s | The robot picker: four bench cards (Ned2 · Hof, Franka, xArm, SO-101) each with a live thumbnail | **Rent a real robot bench.** | camera drifts across the grid; the Ned2 card lifts | the Ned2 card unfolds into the task step |
-| 3 | 10–16 s | Task step: text types "Pick the cube and place it on the checkerboard". The spec card fills line by line; tag "Spec by Nemotron" | **Describe the task in plain words.** | typing; rows fade in top to bottom | the spec card's "Target" row flies down into the 3D scene |
-| 4 | 16–21 s | The 3D bench (scene3d): cube drops onto its taught start ring, ghost outlines show other trial starts | — | slow orbit, one direction only | the scene's camera pushes into the table until it matches the real top-camera view |
-| 5 | 21–29 s | Live run: real HOF-1 footage left, trial list right filling in: ✓ #1, ✓ #2, ✗ #3 with Nemotron's actual reason | **Nemotron judges every trial from the camera.** | rows slide in on the beat of each verdict | the ✗ row expands |
-| 6 | 29–36 s | SOP view: the 8 sampled frames of the failed trial in a row, each with its SOP step number underneath; chips ✓1 ✓2 ✓3 ✓4 ✗5 | **Finds the step where it failed.** small: *NVIDIA SOP monitoring blueprint · Nemotron VL* | a light sweeps left to right along the frames, stops on step 5 | the chips slide up into the report |
-| 7 | 36–41 s | Report: big success rate with its interval, one failure mode with its SOP step, "Next step" line, all from the real run | **A score you can trust, and what to fix next.** | numbers count up once, then hold | the report card folds down into the logo |
-| 8 | 41–45 s | Lock-up: colibri. wordmark, line under it, partner line | **Real robots, by the trial.** small: *NVIDIA Nemotron on Nebius Token Factory* | still, slow drift | end (hold 2 s) |
+| 1 | 0–5 s | A lab at night: our Ned2 top-camera frame (HOF-1 `f0.jpg`) dimmed, a small clock ticking past hours; tag "idle" | **Robot arms sit idle in labs.** | slow push-in | the frame slides left, a second panel slides in from the right |
+| 2 | 5–9 s | Right panel: a model-training curve / a laptop terminal with a policy checkpoint, no robot | **Robot-AI teams have models, but no arm to test them on.** | slow drift; both panels side by side | the two panels pull together into one card with a line between them |
+| 3 | 9–14 s | colibri. wordmark appears on the line joining the two sides; under it two labels: *Hosts* · *Renters* | **Colibri: the AWS of robot arms.** | camera settles, centred | the "Hosts" label expands into the kit |
+| 4 | 14–20 s | The bench kit (landing-page bench illustration) assembles around the arm: top camera, side camera, light bar, safety box, objects | **Our kit turns any arm into a standard bench.** | pieces snap in one by one, same direction | the finished bench becomes a card on a host dashboard |
+| 5 | 20–25 s | Host view: the Hof Ned2 listed; availability, price per trial, earnings line "Hosts keep 65–80% of every rental" | **Hosts earn from idle hours.** | numbers tick once, hold | the card flips into the renter's robot picker |
+| 6 | 25–30 s | Robot picker: Ned2 (Hof), Franka, xArm, SO-101 cards with real looping footage; small toggle **Managed · per trial** / **Raw · per minute** | **Renters book a bench by the trial or by the minute.** | drift across; Ned2 card lifts | Ned2 card unfolds into the task step |
+| 7 | 30–35 s | Task typed in plain words → spec card "Spec by Nemotron"; 3D scene: cube drops onto its taught circle | **Describe the task. Nemotron turns it into a test.** | typing, then cube drop | the 3D camera pushes into the real top-camera view |
+| 8 | 35–43 s | Live run, real HOF-1 footage: trial list fills ✓ ✓ ✗ with Nemotron's actual reasons and "Operator label: failure · cube dropped · Agrees" | **Nemotron judges every trial.** | rows slide in on each verdict | the ✗ row expands |
+| 9 | 43–49 s | SOP chips ✓1 ✓2 ✓3 ✓4 ✗5 over the 8 frames; then a small reset strip: "auto reset" / "operator needed" | **Finds the failing step. Decides the reset.** small: *NVIDIA SOP monitoring blueprint* | light sweeps along frames | chips slide up into the report |
+| 10 | 49–55 s | Report: success rate with interval, failure mode with SOP step, next step; "Judge agreement with operator labels" line | **A trusted score, and what to fix next.** | count-up once, hold | report folds down into a revenue line |
+| 11 | 55–60 s | Lock-up: colibri. · three short lines: *Hosts earn from idle arms* · *Renters test on real hardware* · *We take a cut of every rental + kit sales*; partner line | **Real robots, by the trial.** small: *NVIDIA Nemotron on Nebius Token Factory* | still, slow drift | end, hold 2 s |
 
-## Voice-over (one read, about 105 words)
+## Voice-over (one read, about 140 words)
 
 | # | Line |
 |---|---|
-| 1 | "Every robot model has to be tested on a real arm. Today, someone watches every trial, and writes down what happened." |
-| 2 | "Colibri lets you rent a standard robot bench, by the trial." |
-| 3 | "Describe the task in plain words. Nemotron turns it into a test a camera can check." |
-| 4 | "It places the scene on the arm's taught positions." |
-| 5 | "Your model runs. Nemotron, on Nebius Token Factory, judges every trial from the camera." |
-| 6 | "When a trial fails, it finds the step, following NVIDIA's SOP monitoring blueprint." |
-| 7 | "You get a score with an honest interval, and what to fix next." |
-| 8 | "Colibri. Real robots, by the trial." |
+| 1 | "Robot arms sit idle in labs, most of the week." |
+| 2 | "Meanwhile, robot-AI teams have models, but no arm to test them on." |
+| 3 | "Colibri connects them. Think AWS, for robot arms." |
+| 4 | "Labs add our bench kit: cameras, light, a safety box and a standard object set. Every bench is the same, so every score is comparable." |
+| 5 | "Hosts list their arm and earn from every rental." |
+| 6 | "Renters book a bench by the trial, or by the minute." |
+| 7 | "Describe the task in plain words. Nemotron turns it into a test a camera can check." |
+| 8 | "Your model runs. Nemotron, on Nebius Token Factory, judges every trial." |
+| 9 | "When one fails, it finds the step, and decides how the scene gets reset. A remote operator steps in only when it isn't sure." |
+| 10 | "You get a trusted score, and what to fix next." |
+| 11 | "Colibri. Real robots, by the trial." |
 
-Time the picture to the read (the studio workflow records the voice before timing the storyboard).
+Time the picture to the read (the studio workflow records the voice before timing the storyboard). If the film must stay at 45 s,
+cut shots 2 and 5 into shots 1 and 4 and drop VO lines 2 and 5.
 
 ## Claims check (everything on screen must be true)
 
@@ -64,4 +88,5 @@ Time the picture to the read (the studio workflow records the voice before timin
 | It finds the failing SOP step | `platform/sop_review.py` + `sop_check_trial()`; README "Measured in development" |
 | Footage is our own Ned2, real outcomes | `replays/HOF-1/manifest.json` (operator-labelled, nothing staged) |
 | Any Franka / xArm / SO-101 footage | caption the dataset on screen: lerobot/droid_100, lerobot/utokyo_xarm_pick_and_place, lerobot/svla_so101_pickplace |
+| "Hosts keep 65–80%", per-trial / per-minute pricing | our planned business model (README "Business"); say it as how it works, never as revenue we already have |
 | Do NOT show | invented customer counts, prices as if real, "trusted by" logos, a live-arm claim for recorded footage (label it "recorded") |

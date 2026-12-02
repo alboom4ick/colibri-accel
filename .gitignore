@@ -1,0 +1,6 @@
+.venv/
+.idea/
+__pycache__/
+img.png
+*.log
+station/.env

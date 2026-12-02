@@ -1,7 +1,7 @@
 {
-  "bench": "HOF-1",
+  "bench": "REM-1",
   "arm": "Niryo Ned2",
-  "dataset": "own recording, Hof University (hand-guided, LeRobot v3)",
+  "dataset": "own recording on a remote setup (hand-guided, LeRobot v3)",
   "source": "",
   "ground_truth": "operator label per episode (real failures, none staged)",
   "episodes": [

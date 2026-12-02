@@ -1,4 +1,4 @@
-"""Replay bench from our OWN Niryo Ned2 recordings (Hof, hand-guided, LeRobot v3), with REAL labelled outcomes.
+"""Replay bench from our OWN Niryo Ned2 recordings (remote setup, hand-guided, LeRobot v3), with REAL labelled outcomes.
 
   python build_ned2_replays.py <ned2_dataset_dir> <bench_id> <episode,...> [video_key=observation.images.top]
 
@@ -22,7 +22,7 @@ for f in sorted(glob.glob(str(src / "meta/episodes/*/*.parquet"))):
         rows[r["episode_index"]] = r
 outcomes = {int(d["episode"]): d for d in map(json.loads, (src / "episode_outcomes.jsonl").read_text().splitlines()) if d}
 TASK = "pick the cube from the conveyor belt and place it on the checkerboard sheet"
-manifest = {"bench": bench, "arm": "Niryo Ned2", "dataset": "own recording, Hof University (hand-guided, LeRobot v3)",
+manifest = {"bench": bench, "arm": "Niryo Ned2", "dataset": "own recording on a remote setup (hand-guided, LeRobot v3)",
             "source": "", "ground_truth": "operator label per episode (real failures, none staged)", "episodes": []}
 
 

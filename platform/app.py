@@ -40,7 +40,7 @@ BENCHES = [
     {"id": "OWN-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Berlin, our room", "price": 6, "reliability": 98, "next": "now", "live": True},
     {"id": "BER-2", "arm": "Franka (DROID)", "gripper": "2-finger", "cams": "DROID layout", "where": "Recorded: lerobot/droid_100", "price": 14, "reliability": 97, "next": "now", "live": False, "replay": "BER-2"},
     {"id": "TOK-1", "arm": "xArm", "gripper": "2-finger", "cams": "front + hand", "where": "Recorded: lerobot/utokyo_xarm_pick_and_place", "price": 9, "reliability": 96, "next": "now", "live": False, "replay": "TOK-1"},
-    {"id": "HOF-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Recorded: our Ned2 bench in Hof (real labelled outcomes)", "price": 6, "reliability": 95, "next": "now", "live": False, "replay": "HOF-1"},
+    {"id": "REM-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Recorded: our remote Ned2 setup (real labelled outcomes)", "price": 6, "reliability": 95, "next": "now", "live": False, "replay": "REM-1"},
     {"id": "WAR-1", "arm": "SO-101", "gripper": "2-finger", "cams": "top + side", "where": "Recorded: lerobot/svla_so101_pickplace", "price": 5, "reliability": 94, "next": "now", "live": False, "replay": "WAR-1"},
     {"id": "MUC-3", "arm": "UR5e", "gripper": "Robotiq 2F-85", "cams": "2 side + wrist", "where": "Host lab, Munich", "price": 11, "reliability": 96, "next": "tomorrow 09:00", "live": False},
 ]

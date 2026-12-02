@@ -32,7 +32,7 @@ cost per reset. Resets run after every session, so cost and latency matter most 
 
 ## Architecture
 Platform (FastAPI + simple web frontend, runs on the owner's Mac in Berlin) <-- HTTPS (Cloudflare quick tunnel, or Tailscale) -->
-**station agent** on the Windows laptop in Hof (`station/agent.py`) <-- Niryo hotspot or LAN --> Niryo Ned2 at `10.10.10.10`.
+**station agent** on the Windows laptop at the remote setup (`station/agent.py`) <-- Niryo hotspot or LAN --> Niryo Ned2 at `10.10.10.10`.
 - Session states: `available -> provisioning -> running -> resetting -> verifying -> available`.
 - `RobotDriver` idea: the agent has MOCK=1 mode so everything demos even if the real arm is offline. Have a recorded-run fallback video.
 - Responsible design: renters never send raw coordinates or code, only named owner-taught waypoints; joint limits checked; e-stop;
@@ -52,7 +52,7 @@ Platform (FastAPI + simple web frontend, runs on the owner's Mac in Berlin) <-- 
 - Cameras: USB cams on the robot, streamed by `station/robot/usbcam_server.py` (top "HD 720P" port 8099, wrist "H264 USB Camera" port 8100,
   `/snapshot.jpg`, `/stream`, `/status`). `station/robot/cams_start.sh` starts both. Device names/numbers can change after reboot.
 
-## Remote station (Windows laptop in Hof) bring-up
+## Remote station (Windows laptop at the remote setup) bring-up
 `setup.ps1` already ran OK there (venv built, robot pingable). Tailscale is NOT installed. Remaining, in order:
 1. `station\teach.ps1 <slot> <hover|grasp>` for `home hover`, `A1 hover/grasp`, `A2 hover/grasp` (arm in learning mode, agent stopped).
 2. `station\go.ps1`: starts cameras on the robot (SSH password prompt once), starts the agent in a new window, checks `/health`, installs

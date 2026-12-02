@@ -292,7 +292,7 @@ function gtHTML(t){ const g=t.replay?.ground_truth; if(!g) return ''; const v=t.
   return `<div class="small gt">${lab} · <span class="${ok?'agree':'bad'}">${ok?'Nemotron agrees':'Nemotron disagrees'}</span></div>`; }
 function vBench(){
   const arms = ['All', ...new Set(S.benches.map(b=>b.arm))];
-  const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter).sort((a,b)=>(b.id==='HOF-1')-(a.id==='HOF-1'));
+  const list = S.benches.filter(b => S.filter==='All' || b.arm===S.filter).sort((a,b)=>(b.id==='REM-1')-(a.id==='REM-1'));
   $('#view').innerHTML = `<h2>Choose a robot</h2><p class="sub">Every bench has the same kit: fixed cameras, controlled light, standard objects and a safety box. Results compare across benches.</p>
   <div class="chips" role="group" aria-label="Filter by arm">${arms.map(a=>`<button class="chip ${a===S.filter?'on':''}" data-f="${esc(a)}" aria-pressed="${a===S.filter}">${esc(a)}</button>`).join('')}</div>
   <div class="grid">${list.map(b=>`<button class="card ${S.bench?.id===b.id?'sel':''}" data-b="${esc(b.id)}" aria-pressed="${S.bench?.id===b.id}">${b.replay?`<div class="vth" data-vt="${esc(b.replay)}" aria-hidden="true"></div>`:''}

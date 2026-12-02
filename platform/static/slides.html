@@ -15,8 +15,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--deep);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-#viewport{position:fixed;inset:0;display:grid;place-items:center}
-#deck{width:1600px;height:900px;position:relative;transform-origin:center center}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#deck{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center}
 .slide{position:absolute;inset:0;background:var(--bg);padding:84px 104px 96px;display:none;flex-direction:column;border:1px solid var(--line)}
 .slide.on{display:flex}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08}
@@ -50,7 +50,7 @@ td:first-child{color:var(--ink);font-weight:500;width:34%}
 #nav{position:fixed;right:20px;bottom:16px;color:var(--faint);font-size:14px;user-select:none}
 #nav button{background:none;border:1px solid var(--line2);color:var(--mute);border-radius:8px;width:44px;height:44px;font-size:18px;cursor:pointer;margin-left:6px}
 #nav button:hover{color:var(--ink);border-color:var(--mute)}
-@media print{html,body{overflow:visible}#nav{display:none}#viewport{position:static;display:block}#deck{transform:none!important;height:auto}.slide{position:relative;display:flex;page-break-after:always;width:1600px;height:900px}}
+@media print{html,body{overflow:visible}#nav{display:none}#viewport{position:static;display:block}#deck{transform:none!important;position:static;height:auto}.slide{position:relative;display:flex;page-break-after:always;width:1600px;height:900px}}
 @page{size:1600px 900px;margin:0}
 </style>
 </head>
@@ -186,7 +186,7 @@ let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-
 function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   document.getElementById('count').textContent=(i+1)+' / '+slides.length;history.replaceState(null,'','#'+(i+1));
   slides[i].querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})});}
-function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform='scale('+s+')';}
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);deck.style.transform='translate(-50%,-50%) scale('+s+')';}
 addEventListener('resize',fit);fit();show(i);
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
   if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}

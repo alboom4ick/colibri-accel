@@ -7,6 +7,22 @@
 
 **Why now:** testing a robot model on real hardware is slow and manual. A human watches every trial, decides pass or fail, and resets the scene by hand. Colibri automates the judging, the failure analysis and the reset decision with an open model.
 
+## The app in action
+
+Captured from a real run on the Franka replay bench (BER-2, public DROID episodes). Every verdict, SOP step and report line below is live Nemotron output.
+
+| | |
+|---|---|
+| ![Landing](docs/screenshots/01-landing.png) | ![Pick a robot bench](docs/screenshots/02-robot.png) |
+| **Landing page** | **1 · Pick a robot bench** |
+| ![Task to spec](docs/screenshots/04-task.png) | ![3D scene](docs/screenshots/04-task-3d.png) |
+| **2 · Task in plain words → bench spec by Nemotron** | **3 · Scene placed on the arm's taught positions** |
+| ![Live run](docs/screenshots/07-live-sop.png) | ![Report](docs/screenshots/08-report.png) |
+| **4 · Live run: recorded robot video, Nemotron verdict, NVIDIA SOP check** | **5 · Report: success rate with interval, failure modes with their SOP step, next step** |
+
+![Report from a 10-trial run](docs/screenshots/10-report-team.png)
+*A 10-trial report: Nemotron groups the failures ("Gripper closure failure", SOP step 2) and recommends what data to collect next.*
+
 ## Where Nebius Token Factory and NVIDIA Nemotron are used
 
 All model calls go to **Nebius Token Factory** (OpenAI-compatible API, `https://api.tokenfactory.nebius.com/v1`) and use **open-weight NVIDIA Nemotron** models:

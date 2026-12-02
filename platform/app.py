@@ -40,6 +40,7 @@ BENCHES = [
     {"id": "OWN-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Berlin, our room", "price": 6, "reliability": 98, "next": "now", "live": True},
     {"id": "BER-2", "arm": "Franka (DROID)", "gripper": "2-finger", "cams": "DROID layout", "where": "Recorded: lerobot/droid_100", "price": 14, "reliability": 97, "next": "now", "live": False, "replay": "BER-2"},
     {"id": "TOK-1", "arm": "xArm", "gripper": "2-finger", "cams": "front + hand", "where": "Recorded: lerobot/utokyo_xarm_pick_and_place", "price": 9, "reliability": 96, "next": "now", "live": False, "replay": "TOK-1"},
+    {"id": "HOF-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Recorded: our Ned2 bench in Hof (real labelled outcomes)", "price": 6, "reliability": 95, "next": "now", "live": False, "replay": "HOF-1"},
     {"id": "WAR-1", "arm": "SO-101", "gripper": "2-finger", "cams": "top + side", "where": "Recorded: lerobot/svla_so101_pickplace", "price": 5, "reliability": 94, "next": "now", "live": False, "replay": "WAR-1"},
     {"id": "MUC-3", "arm": "UR5e", "gripper": "Robotiq 2F-85", "cams": "2 side + wrist", "where": "Host lab, Munich", "price": 11, "reliability": 96, "next": "tomorrow 09:00", "live": False},
 ]
@@ -283,7 +284,7 @@ def execute_replay(run, man):
         if run.get("stopped"): break
         ep = eps[(i - 1) % len(eps)]; d = base / ep["dir"]; url = f"/static/replays/{man['bench']}/{ep['dir']}"
         tr = {"i": i, "status": "setup", "verdict": None, "reset": None, "t0": time.time(),
-              "replay": {"clip": url + "/clip.mp4", "final": url + "/final.jpg", "task": ep["task"], "episode": ep["episode"], "dataset": man["dataset"], "staged_failure": bool(ep.get("staged_failure"))}}
+              "replay": {"clip": url + "/clip.mp4", "final": url + "/final.jpg", "task": ep["task"], "episode": ep["episode"], "dataset": man["dataset"], "staged_failure": bool(ep.get("staged_failure")), "ground_truth": ep.get("ground_truth"), "note": ep.get("note", "")}}
         run["trials"].append(tr); run["current"] = i
         set_stage(run, tr, "setup"); time.sleep(0.6)
         set_stage(run, tr, "run"); time.sleep(min(ep["seconds"], 12))

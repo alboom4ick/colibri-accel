@@ -1,0 +1,63 @@
+{
+  "bench": "HOF-1",
+  "arm": "Niryo Ned2",
+  "dataset": "own recording, Hof University (hand-guided, LeRobot v3)",
+  "source": "",
+  "ground_truth": "operator label per episode (real failures, none staged)",
+  "episodes": [
+    {
+      "episode": 24,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 15.9,
+      "dir": "ep_24",
+      "staged_failure": false,
+      "ground_truth": "success",
+      "note": ""
+    },
+    {
+      "episode": 3,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 18.3,
+      "dir": "ep_03",
+      "staged_failure": false,
+      "ground_truth": "failure",
+      "note": "missed the grasp"
+    },
+    {
+      "episode": 26,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 18.0,
+      "dir": "ep_26",
+      "staged_failure": false,
+      "ground_truth": "success",
+      "note": ""
+    },
+    {
+      "episode": 37,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 13.5,
+      "dir": "ep_37",
+      "staged_failure": false,
+      "ground_truth": "success",
+      "note": ""
+    },
+    {
+      "episode": 10,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 19.4,
+      "dir": "ep_10",
+      "staged_failure": false,
+      "ground_truth": "failure",
+      "note": "cube dropped"
+    },
+    {
+      "episode": 42,
+      "task": "pick the cube from the conveyor belt and place it on the checkerboard sheet",
+      "seconds": 12.6,
+      "dir": "ep_42",
+      "staged_failure": false,
+      "ground_truth": "success",
+      "note": ""
+    }
+  ]
+}

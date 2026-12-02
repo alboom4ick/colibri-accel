@@ -1,0 +1,38 @@
+{
+  "bench": "BER-2",
+  "arm": "Franka (DROID)",
+  "dataset": "lerobot/droid_100",
+  "source": "https://huggingface.co/datasets/lerobot/droid_100",
+  "episodes": [
+    {
+      "episode": 0,
+      "task": "Put the marker in the pot",
+      "seconds": 11.1,
+      "dir": "ep_00"
+    },
+    {
+      "episode": 1,
+      "task": "Put the candy bar on the left side of the first shelf",
+      "seconds": 15.9,
+      "dir": "ep_01"
+    },
+    {
+      "episode": 2,
+      "task": "Put one green sachet in the grey bowl.",
+      "seconds": 9.5,
+      "dir": "ep_02"
+    },
+    {
+      "episode": 3,
+      "task": "Place the pack of doritos inside the sink",
+      "seconds": 13.7,
+      "dir": "ep_03"
+    },
+    {
+      "episode": 4,
+      "task": "Move the sharpie to the table",
+      "seconds": 14.2,
+      "dir": "ep_04"
+    }
+  ]
+}

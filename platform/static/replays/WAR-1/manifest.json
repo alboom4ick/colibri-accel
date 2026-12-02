@@ -1,0 +1,38 @@
+{
+  "bench": "WAR-1",
+  "arm": "SO-101",
+  "dataset": "lerobot/svla_so101_pickplace",
+  "source": "https://huggingface.co/datasets/lerobot/svla_so101_pickplace",
+  "episodes": [
+    {
+      "episode": 0,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 10.1,
+      "dir": "ep_00"
+    },
+    {
+      "episode": 1,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 8.9,
+      "dir": "ep_01"
+    },
+    {
+      "episode": 2,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 7.7,
+      "dir": "ep_02"
+    },
+    {
+      "episode": 3,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 6.1,
+      "dir": "ep_03"
+    },
+    {
+      "episode": 4,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 7.2,
+      "dir": "ep_04"
+    }
+  ]
+}

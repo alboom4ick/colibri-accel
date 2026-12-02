@@ -325,6 +325,10 @@ function vLive(){
   }
   const live = S.status?.station==='live';
   if(!camTimer){ const draw=()=>{ const c=$('#cam'); if(!c){clearInterval(camTimer);camTimer=null;return;}
+      const ct=S.run?.trials?.[S.run.trials.length-1];
+      if(ct?.replay){ if(c.dataset.clip!==ct.replay.clip){ c.dataset.clip=ct.replay.clip;
+          c.innerHTML=`<video src="${esc(ct.replay.clip)}" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="ov"><span class="tag live">REPLAY</span><span class="tag">${esc(ct.replay.dataset)} · episode ${ct.replay.episode}</span></div>`; }
+        return; }
       c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
         : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
     draw(); camTimer=setInterval(draw, 900); }
@@ -334,7 +338,7 @@ function vLive(){
   $('#score').innerHTML=`<span class="big">${k}/${d}</span><span class="muted">trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span>`;
   $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
     return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}">${v?(v.success?'✓':'✗'):'…'}</span>
-    <div>${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
+    <div>${t.replay?`<div class="small muted">Task: ${esc(t.replay.task)}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
     ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
     ${t.status==='sop'?'<div class="small muted">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
   $('#opbox').innerHTML = wo ? `<div class="op"><h3>Operator: trial ${wo.trial} needs a reset</h3>
@@ -353,14 +357,14 @@ function vReport(){
   <div class="card"><h3>Failure modes</h3><div class="modes">${(s.failure_modes||[]).map(m=>`<div><b>${esc(m.name)}</b> <span class="muted small">trials ${esc((m.trials||[]).join(', '))}</span>${m.sop_step?`<div class="small bad">SOP step: ${esc(m.sop_step)}</div>`:''}<div class="small">${esc(m.explanation)}</div></div>`).join('')||'<div class="muted">None.</div>'}</div>
     <h3 style="margin-top:14px">Next step</h3><div class="small">${esc(s.recommendation)}</div></div></div>
   <h3 style="margin-top:22px">Every trial</h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
-    return `<div class="thumb">${(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
+    return `<div class="thumb">${t.replay?`<img src="${esc(t.replay.final)}" alt="Trial ${t.i} final frame">`:(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
     <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
   <div class="bar"><button class="btn p" id="again">New run</button></div>`;
   $('#again').onclick=()=>{S.run=null; go('Robot');};
 }
 
 function sopHTML(o){ if(!o) return '';
-  return `<div class="sop"><div class="small"><b class="bad">SOP: failed at step (${esc(o.failed_step)})</b> ${esc((o.failed_step_label||'').replace(/^\(\d+\)\s*/,''))}</div>
+  return `<div class="sop"><div class="small">${o.failed_step?`<b class="bad">SOP: failed at step (${esc(o.failed_step)})</b> ${esc((o.failed_step_label||'').replace(/^\(\d+\)\s*/,''))}`:`<b class="ok">SOP: procedure completed</b>${o.unobserved?.length?` <span class="muted">(step ${o.unobserved.join(', ')} fell between sampled frames)</span>`:''}`}</div>
   <div class="sopsteps">${(o.steps||[]).map(x=>`<span class="${x.ok?'ok':'bad'}" title="${esc(x.label)}">${x.ok?'✓':'✗'} ${x.n}</span>`).join('')}</div>
   <div class="small muted">NVIDIA SOP monitoring check · ${esc(o.by)}${o.latency?' · '+o.latency+' s':''}${o.misordered_detected?.length?' · out of order: '+o.misordered_detected.join(', '):''}</div></div>`; }
 

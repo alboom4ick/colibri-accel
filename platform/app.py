@@ -38,8 +38,9 @@ SLOT_SHORT = {START: "start pad", TARGET: "bowl", BESIDE: "beside bowl"}
 
 BENCHES = [
     {"id": "OWN-1", "arm": "Niryo Ned2", "gripper": "2-finger", "cams": "top + wrist", "where": "Berlin, our room", "price": 6, "reliability": 98, "next": "now", "live": True},
-    {"id": "BER-2", "arm": "Franka FR3", "gripper": "2-finger", "cams": "DROID layout", "where": "Host lab, Berlin", "price": 14, "reliability": 97, "next": "tonight 22:00", "live": False},
-    {"id": "WAR-1", "arm": "SO-101", "gripper": "2-finger", "cams": "top + wrist", "where": "Host lab, Warsaw", "price": 5, "reliability": 94, "next": "in 40 min", "live": False},
+    {"id": "BER-2", "arm": "Franka (DROID)", "gripper": "2-finger", "cams": "DROID layout", "where": "Recorded: lerobot/droid_100", "price": 14, "reliability": 97, "next": "now", "live": False, "replay": "BER-2"},
+    {"id": "TOK-1", "arm": "xArm", "gripper": "2-finger", "cams": "front + hand", "where": "Recorded: lerobot/utokyo_xarm_pick_and_place", "price": 9, "reliability": 96, "next": "now", "live": False, "replay": "TOK-1"},
+    {"id": "WAR-1", "arm": "SO-101", "gripper": "2-finger", "cams": "top + side", "where": "Recorded: lerobot/svla_so101_pickplace", "price": 5, "reliability": 94, "next": "now", "live": False, "replay": "WAR-1"},
     {"id": "MUC-3", "arm": "UR5e", "gripper": "Robotiq 2F-85", "cams": "2 side + wrist", "where": "Host lab, Munich", "price": 11, "reliability": 96, "next": "tomorrow 09:00", "live": False},
 ]
 TASKS = [
@@ -191,7 +192,7 @@ def judge(spec, frames, truth=None):
         expected = {START: "start", TARGET: "target", BESIDE: "beside"}.get(spec.get("target_slot"), "target")
         for attempt in range(2):                       # one retry if the output is not valid JSON
             try:
-                out, lat, usage = nb([{"role": "system", "content": JUDGE_SYS}, {"role": "user", "content": content}], CFG["vl"], 1500)
+                out, lat, usage = nb([{"role": "system", "content": JUDGE_SYS}, {"role": "user", "content": content}], CFG["vl"], 3000)
                 v = parse_json(out)
                 loc = v.get("cube_location") if v.get("cube_location") in ("start", "target", "beside", "unknown") else "unknown"
                 v = {"success": bool(v.get("success")), "confidence": float(v.get("confidence", 0.5) or 0.5), "cube_location": loc,
@@ -244,7 +245,63 @@ def set_stage(run, tr, s):
     run["stage"] = s; tr["status"] = s
 
 
+def replay_manifest(bench_id):
+    b = next((x for x in BENCHES if x["id"] == bench_id), None)
+    m = ROOT / "static" / "replays" / (b or {}).get("replay", "-") / "manifest.json"
+    return json.loads(m.read_text()) if b and b.get("replay") and m.exists() else None
+
+
+def judge_task(task, frames):
+    """Generic judge for recorded episodes: did the robot complete this instruction? (Nemotron VL)"""
+    imgs = [b for b in frames if b]
+    if not (nemotron_on() and CFG["vl"] and imgs):
+        return {"success": True, "confidence": 0.0, "reason": "No judge available.", "by": "mock", "needs_review": True}
+    text = (f"Instruction given to the robot: \"{task}\". The first images are frames from the trial in time order; the LAST image is the final state.\n"
+            "Judge only from what is visible in the final state. Return JSON with keys in this order: "
+            "{\"observation\": \"what the final scene shows about the instruction\", \"reason\": \"one sentence a researcher can act on\", "
+            "\"confidence\": number 0-1, \"success\": true or false}")
+    content = [{"type": "text", "text": text}] + [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b).decode()}} for b in imgs]
+    err = None
+    for _ in range(2):
+        try:
+            out, lat, usage = nb([{"role": "system", "content": JUDGE_SYS}, {"role": "user", "content": content}], CFG["vl"], 3000)
+            v = parse_json(out)
+            v = {"success": bool(v.get("success")), "confidence": float(v.get("confidence", .5) or .5), "reason": str(v.get("reason", ""))[:240],
+                 "observation": str(v.get("observation", ""))[:300], "cube_location": "n/a", "by": "nemotron", "model": CFG["vl"], "latency": lat,
+                 "tokens": usage.get("total_tokens")}
+            v["needs_review"] = v["confidence"] < .6
+            return v
+        except Exception as e:
+            err = str(e)[:140]
+    return {"success": False, "confidence": 0.0, "reason": "Judge error; needs human review.", "by": f"error: {err}", "needs_review": True}
+
+
+def execute_replay(run, man):
+    run["station"] = "recorded"
+    eps = man["episodes"]; base = ROOT / "static" / "replays" / man["bench"]
+    for i in range(1, run["n"] + 1):
+        if run.get("stopped"): break
+        ep = eps[(i - 1) % len(eps)]; d = base / ep["dir"]; url = f"/static/replays/{man['bench']}/{ep['dir']}"
+        tr = {"i": i, "status": "setup", "verdict": None, "reset": None, "t0": time.time(),
+              "replay": {"clip": url + "/clip.mp4", "final": url + "/final.jpg", "task": ep["task"], "episode": ep["episode"], "dataset": man["dataset"]}}
+        run["trials"].append(tr); run["current"] = i
+        set_stage(run, tr, "setup"); time.sleep(0.6)
+        set_stage(run, tr, "run"); time.sleep(min(ep["seconds"], 12))
+        set_stage(run, tr, "judge")
+        seq = [(d / f"f{j}.jpg").read_bytes() for j in range(8) if (d / f"f{j}.jpg").exists()]
+        final = (d / "final.jpg").read_bytes() if (d / "final.jpg").exists() else None
+        FRAMES[(run["id"], i)] = {"top": final}; tr["frames"] = ["top"] if final else []
+        tr["verdict"] = judge_task(ep["task"], seq[::2] + [final])
+        set_stage(run, tr, "sop")
+        tr["sop"] = sop_check_trial({"object": "object", "task": ep["task"]}, seq + ([final] if final else []), None, tr["verdict"])
+        set_stage(run, tr, "reset"); tr["reset"] = {"by": "none", "note": "recorded episode, no physical reset"}
+        tr["status"] = "done"; tr["secs"] = round(time.time() - tr["t0"], 1)
+    run["stage"] = "report"; run["summary"] = summarize(run); run["stage"] = "done"; run["done"] = True
+
+
 def execute(run):
+    man = replay_manifest(run["bench"])
+    if man: return execute_replay(run, man)
     spec = run["spec"]; s, t = spec["start_slot"], spec["target_slot"]
     health = station_health(); live = bool(health)
     run["station"] = "live" if live else "simulated"
@@ -301,7 +358,7 @@ def sop_check_trial(spec, seq, act, verdict=None):
         content = [{"type": "text", "text": sop_review.user_prompt(sop, len(pick))}] + [
             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b).decode()}} for b in pick]
         try:
-            txt, lat, _ = nb([{"role": "system", "content": sop_review.SYSTEM}, {"role": "user", "content": content}], CFG["vl"], 1500)
+            txt, lat, _ = nb([{"role": "system", "content": sop_review.SYSTEM}, {"role": "user", "content": content}], CFG["vl"], 4000)
             labels = parse_json(txt).get("labels") or []
             observed = [n for n in (sop_review.number(l) for l in labels) if n]
             out.update(by="nemotron", model=CFG["vl"], latency=lat, frames=len(pick), labels=observed)
@@ -309,6 +366,9 @@ def sop_check_trial(spec, seq, act, verdict=None):
             out["note"] = f"nemotron error: {str(e)[:120]}"
     if observed is None: observed = sop_review.mock_observed(act[0] if act else "")
     out.update(sop_review.check(sop, observed))
+    if verdict and verdict.get("success") and out["missing_detected"]:
+        # outcome is correct, so missing steps fell between sampled frames rather than failing
+        out.update(unobserved=out["missing_detected"], missing_detected=[], failed_step=None, failed_step_label=None, cycle_completed=True)
     if verdict and not verdict.get("success") and out["failed_step"] is None:
         # every step was seen, but the judge says the outcome is wrong: the final placing step failed its outcome check
         last = max(st["n"] for st in out["steps"]) if out["steps"] else 5

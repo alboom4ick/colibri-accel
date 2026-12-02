@@ -1,0 +1,38 @@
+{
+  "bench": "TOK-1",
+  "arm": "xArm",
+  "dataset": "lerobot/utokyo_xarm_pick_and_place",
+  "source": "https://huggingface.co/datasets/lerobot/utokyo_xarm_pick_and_place",
+  "episodes": [
+    {
+      "episode": 0,
+      "task": "Pick up a white plate, and then place it on the red plate.",
+      "seconds": 6.5,
+      "dir": "ep_00"
+    },
+    {
+      "episode": 1,
+      "task": "Pick up a white plate, and then place it on the red plate.",
+      "seconds": 7.4,
+      "dir": "ep_01"
+    },
+    {
+      "episode": 2,
+      "task": "Pick up a white plate, and then place it on the red plate.",
+      "seconds": 9.0,
+      "dir": "ep_02"
+    },
+    {
+      "episode": 3,
+      "task": "Pick up a white plate, and then place it on the red plate.",
+      "seconds": 6.5,
+      "dir": "ep_03"
+    },
+    {
+      "episode": 4,
+      "task": "Pick up a white plate, and then place it on the red plate.",
+      "seconds": 7.6,
+      "dir": "ep_04"
+    }
+  ]
+}

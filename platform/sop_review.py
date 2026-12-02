@@ -13,6 +13,16 @@ import re
 
 
 def sop_actions(spec, slot_desc):
+    if spec.get("task"):                                  # recorded episode: generic pick-and-place SOP for its instruction
+        t = spec["task"].rstrip(".")
+        actions = [f"(1) moving the open gripper toward the object named in the instruction \"{t}\"",
+                   "(2) closing the gripper around that object",
+                   "(3) lifting the object while holding it",
+                   "(4) carrying the object to the place named in the instruction",
+                   "(5) placing and releasing the object so the instruction is satisfied",
+                   "(6) moving the arm away from the object",
+                   "(7) doing action not belong to the defined SOP"]
+        return {"actions": actions, "actions_can_be_skipped": [actions[5], actions[6]]}
     obj = spec.get("object") or "cube"
     src = slot_desc.get(spec.get("start_slot"), "the start position")
     dst = slot_desc.get(spec.get("target_slot"), "the target")

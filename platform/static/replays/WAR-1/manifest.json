@@ -8,31 +8,50 @@
       "episode": 0,
       "task": "pink lego brick into the transparent box",
       "seconds": 10.1,
-      "dir": "ep_00"
+      "dir": "ep_00",
+      "staged_failure": false
     },
     {
       "episode": 1,
       "task": "pink lego brick into the transparent box",
       "seconds": 8.9,
-      "dir": "ep_01"
+      "dir": "ep_01",
+      "staged_failure": false
+    },
+    {
+      "episode": 1,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 4.9,
+      "dir": "ep_01_cut",
+      "staged_failure": true
     },
     {
       "episode": 2,
       "task": "pink lego brick into the transparent box",
       "seconds": 7.7,
-      "dir": "ep_02"
+      "dir": "ep_02",
+      "staged_failure": false
     },
     {
       "episode": 3,
       "task": "pink lego brick into the transparent box",
       "seconds": 6.1,
-      "dir": "ep_03"
+      "dir": "ep_03",
+      "staged_failure": false
+    },
+    {
+      "episode": 3,
+      "task": "pink lego brick into the transparent box",
+      "seconds": 3.4,
+      "dir": "ep_03_cut",
+      "staged_failure": true
     },
     {
       "episode": 4,
       "task": "pink lego brick into the transparent box",
       "seconds": 7.2,
-      "dir": "ep_04"
+      "dir": "ep_04",
+      "staged_failure": false
     }
   ]
 }

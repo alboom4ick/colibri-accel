@@ -55,7 +55,7 @@ These are small spot checks, not a benchmark. A proper evaluation set comes next
   - `BER-2` Franka (DROID): [lerobot/droid_100](https://huggingface.co/datasets/lerobot/droid_100)
   - `TOK-1` xArm: [lerobot/utokyo_xarm_pick_and_place](https://huggingface.co/datasets/lerobot/utokyo_xarm_pick_and_place)
   - `WAR-1` SO-101: [lerobot/svla_so101_pickplace](https://huggingface.co/datasets/lerobot/svla_so101_pickplace)
-  - Clips were cut with `platform/replays/build_replays.py`.
+  - Clips were cut with `platform/replays/build_replays.py`. Every third trial is a **staged failure**: the same real episode cut at 55%, labelled as such in the UI. In testing, Nemotron judged the cut SO-101 episode as failed ("picked up the brick but failed to place it inside the transparent box") and the SOP review located the failure at step 5 (placing).
 
 **Staged:**
 - The "renter model" on the live Ned2 bench: it succeeds about 70% of the time and otherwise drops the cube or misses the grasp, so failures appear on demand

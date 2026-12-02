@@ -283,7 +283,7 @@ def execute_replay(run, man):
         if run.get("stopped"): break
         ep = eps[(i - 1) % len(eps)]; d = base / ep["dir"]; url = f"/static/replays/{man['bench']}/{ep['dir']}"
         tr = {"i": i, "status": "setup", "verdict": None, "reset": None, "t0": time.time(),
-              "replay": {"clip": url + "/clip.mp4", "final": url + "/final.jpg", "task": ep["task"], "episode": ep["episode"], "dataset": man["dataset"]}}
+              "replay": {"clip": url + "/clip.mp4", "final": url + "/final.jpg", "task": ep["task"], "episode": ep["episode"], "dataset": man["dataset"], "staged_failure": bool(ep.get("staged_failure"))}}
         run["trials"].append(tr); run["current"] = i
         set_stage(run, tr, "setup"); time.sleep(0.6)
         set_stage(run, tr, "run"); time.sleep(min(ep["seconds"], 12))

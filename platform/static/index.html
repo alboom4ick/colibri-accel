@@ -327,7 +327,7 @@ function vLive(){
   if(!camTimer){ const draw=()=>{ const c=$('#cam'); if(!c){clearInterval(camTimer);camTimer=null;return;}
       const ct=S.run?.trials?.[S.run.trials.length-1];
       if(ct?.replay){ if(c.dataset.clip!==ct.replay.clip){ c.dataset.clip=ct.replay.clip;
-          c.innerHTML=`<video src="${esc(ct.replay.clip)}" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="ov"><span class="tag live">REPLAY</span><span class="tag">${esc(ct.replay.dataset)} · episode ${ct.replay.episode}</span></div>`; }
+          c.innerHTML=`<video src="${esc(ct.replay.clip)}" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video><div class="ov"><span class="tag live">REPLAY</span><span class="tag">${esc(ct.replay.dataset)} · episode ${ct.replay.episode}${ct.replay.staged_failure?' · cut early':''}</span></div>`; }
         return; }
       c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
         : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
@@ -338,7 +338,7 @@ function vLive(){
   $('#score').innerHTML=`<span class="big">${k}/${d}</span><span class="muted">trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span>`;
   $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
     return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}">${v?(v.success?'✓':'✗'):'…'}</span>
-    <div>${t.replay?`<div class="small muted">Task: ${esc(t.replay.task)}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
+    <div>${t.replay?`<div class="small muted">Task: ${esc(t.replay.task)}${t.replay.staged_failure?' · <span class="bad">staged failure: real episode cut at 55%</span>':''}</div>`:''}${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
     ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
     ${t.status==='sop'?'<div class="small muted">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
   $('#opbox').innerHTML = wo ? `<div class="op"><h3>Operator: trial ${wo.trial} needs a reset</h3>

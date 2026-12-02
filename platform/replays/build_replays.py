@@ -23,16 +23,23 @@ def ff(*args):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True)
 
 
+jobs = []
 for r in rows[:n_eps]:
+    if not (r.get("tasks") or [""])[0]: continue
     i = r["episode_index"]; t0 = r[f"videos/{key}/from_timestamp"]; t1 = r[f"videos/{key}/to_timestamp"]
-    d = out / f"ep_{i:02d}"; d.mkdir(exist_ok=True)
+    jobs.append((r, i, t0, t1, f"ep_{i:02d}", False))
+    if len(jobs) % 3 == 2:                                # staged failure: same real episode, cut at 55% (robot stops early)
+        jobs.append((r, i, t0, t0 + (t1 - t0) * 0.55, f"ep_{i:02d}_cut", True))
+
+for r, i, t0, t1, name, cut in jobs:
+    d = out / name; d.mkdir(exist_ok=True)
     ff("-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", str(video), "-an", "-vf", "scale=480:-2", "-c:v", "libx264",
        "-preset", "veryfast", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(d / "clip.mp4"))
     dur = t1 - t0
     for j in range(8):                                   # 8 evenly spaced frames for the SOP review
         ff("-ss", f"{t0 + dur * j / 8:.3f}", "-i", str(video), "-frames:v", "1", "-vf", "scale=512:-2", "-q:v", "4", str(d / f"f{j}.jpg"))
     ff("-ss", f"{max(t0, t1 - 0.15):.3f}", "-i", str(video), "-frames:v", "1", "-vf", "scale=512:-2", "-q:v", "3", str(d / "final.jpg"))
-    manifest["episodes"].append({"episode": i, "task": (r.get("tasks") or [""])[0], "seconds": round(dur, 1), "dir": f"ep_{i:02d}"})
+    manifest["episodes"].append({"episode": i, "task": (r.get("tasks") or [""])[0], "seconds": round(dur, 1), "dir": name, "staged_failure": cut})
     print(bench, "episode", i, round(dur, 1), "s:", manifest["episodes"][-1]["task"])
 
 (out / "manifest.json").write_text(json.dumps(manifest, indent=2))

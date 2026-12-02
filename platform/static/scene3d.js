@@ -44,7 +44,7 @@ function makeArm() {
 function makeBowl() {
   const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(3.5 + 3.5 * Math.sin(t * Math.PI / 2), t * 4)); }
   const b = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), new THREE.MeshStandardMaterial({ color: C.bowl, roughness: .35, side: THREE.DoubleSide }));
-  b.castShadow = true;
+  b.castShadow = true; b.scale.setScalar(.72);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(3.5, 40), new THREE.MeshStandardMaterial({ color: 0xdcd6e0, roughness: .5 })); floor.rotation.x = -Math.PI / 2; floor.position.y = .05; b.add(floor);
   return b;
 }
@@ -62,9 +62,9 @@ export function mount(el, layout, opts = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W(), H()); renderer.shadowMap.enabled = true;
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, W() / H(), 1, 1000); camera.position.set(0, 62, 70);
+  const camera = new THREE.PerspectiveCamera(30, W() / H(), 1, 1000); camera.position.set(0, 74, 70);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 4, 0); controls.enableDamping = true; controls.maxPolarAngle = 1.35; controls.minDistance = 40; controls.maxDistance = 160;
+  controls.target.set(0, 3, -1); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = 1.2; controls.minDistance = 70; controls.maxDistance = 140;
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2a1a31, 1.1));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-30, 60, 30); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45 }); sun.shadow.mapSize.set(1024, 1024); scene.add(sun);
@@ -76,23 +76,23 @@ export function mount(el, layout, opts = {}) {
   for (const [w, d, x, z] of [[tw, 1, 0, -td / 2], [tw, 1, 0, td / 2], [1, td, -tw / 2, 0], [1, td, tw / 2, 0]]) {
     const e = new THREE.Mesh(new THREE.BoxGeometry(w, 3, d), edgeM); e.position.set(x, 1.5, z); scene.add(e);
   }
-  const arm = makeArm(); arm.position.set(0, 0, -td / 2 + 6); scene.add(arm);
-  for (const sx of [-1, 1]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 40, 8), edgeM); pole.position.set(sx * (tw / 2 + 4), 20, -td / 2); scene.add(pole);
-    const cam = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 2.4), new THREE.MeshStandardMaterial({ color: C.rose })); cam.position.set(sx * (tw / 2 + 4), 40, -td / 2 + 1); scene.add(cam);
-  }
+  const arm = makeArm(); arm.scale.setScalar(.8); arm.position.set(0, 0, -td / 2 + 6); scene.add(arm);
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const dyn = new THREE.Group(); scene.add(dyn);
   let state = JSON.parse(JSON.stringify(layout)); const meshes = new Map(); let ghosts = new THREE.Group(); scene.add(ghosts);
   const toWorld = p => new THREE.Vector3(p.x, 0, p.y);
   let drops = [];
+  const tags = document.createElement('div'); tags.className = 'slottags'; el.appendChild(tags); let labels = [];
 
   function build(animate) {
-    dyn.clear(); meshes.clear(); drops = [];
+    dyn.clear(); meshes.clear(); drops = []; tags.innerHTML = ''; labels = [];
     for (const [k, s] of Object.entries(state.slots || {})) {
-      const ring = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.2, 40), new THREE.MeshBasicMaterial({ color: C.pad, transparent: true, opacity: .8 }));
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(4.4, 40), new THREE.MeshBasicMaterial({ color: C.pad, transparent: true, opacity: .14 }));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(s.x, .01, s.y); dyn.add(disc);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.5, 48), new THREE.MeshBasicMaterial({ color: C.pad, transparent: true, opacity: .9 }));
       ring.rotation.x = -Math.PI / 2; ring.position.set(s.x, .02, s.y); dyn.add(ring);
-      const l = label(`${k} · ${s.label}`); l.position.set(s.x, 12, s.y + (s.y > 10 ? 7 : -3));   // front slots label in front, others behind dyn.add(l);
+      const d = document.createElement('div'); d.className = 'slotlbl'; d.textContent = `${k} · ${s.label}`; tags.appendChild(d);
+      labels.push({ el: d, p: new THREE.Vector3(s.x + (s.y > 10 ? 9.5 : 0), 0, s.y + (s.y > 10 ? -1 : 6.5)) });
     }
     for (const o of state.objects) {
       const m = o.type === 'bowl' ? makeBowl() : makeCube(o.color || '#e5484d');
@@ -103,8 +103,8 @@ export function mount(el, layout, opts = {}) {
   }
   function drawGhosts() {
     scene.remove(ghosts); ghosts = new THREE.Group(); scene.add(ghosts);
-    const mat = new THREE.MeshStandardMaterial({ color: C.rose, transparent: true, opacity: .22, depthWrite: false });
-    trialPositions(state).forEach(p => { const g = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 4), mat); g.position.set(p.x, 2, p.y); ghosts.add(g); });
+    const eg = new THREE.EdgesGeometry(new THREE.BoxGeometry(4, 4, 4)), lm = new THREE.LineBasicMaterial({ color: C.rose, transparent: true, opacity: .55 });
+    trialPositions(state).forEach(p => { const g = new THREE.LineSegments(eg, lm); g.position.set(p.x, 2, p.y); ghosts.add(g); });
     const r = state.random, cube = state.objects.find(o => o.type === 'cube');
     if (r?.on && cube) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(r.radius - .15, r.radius + .15, 64), new THREE.MeshBasicMaterial({ color: C.rose, transparent: true, opacity: .7 }));
@@ -117,19 +117,20 @@ export function mount(el, layout, opts = {}) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let drag = null;
   const setNdc = e => { const r = renderer.domElement.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); };
   renderer.domElement.addEventListener('pointerdown', e => {
-    setNdc(e); const hit = ray.intersectObjects([...meshes.values()], true)[0];
+    setNdc(e); const hit = ray.intersectObjects([meshes.get('cube')].filter(Boolean), true)[0];
     if (!hit) return; let o = hit.object; while (o && !o.userData.id) o = o.parent;
     drag = o; controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing';
   });
   renderer.domElement.addEventListener('pointermove', e => {
-    if (!drag) { setNdc(e); el.style.cursor = ray.intersectObjects([...meshes.values()], true).length ? 'grab' : ''; return; }
+    if (!drag) { setNdc(e); el.style.cursor = ray.intersectObjects([meshes.get('cube')].filter(Boolean), true).length ? 'grab' : ''; return; }
     setNdc(e); const p = new THREE.Vector3(); if (!ray.ray.intersectPlane(plane, p)) return;
     drag.position.x = Math.max(-tw / 2 + 4, Math.min(tw / 2 - 4, p.x)); drag.position.z = Math.max(-td / 2 + 4, Math.min(td / 2 - 4, p.z));
     const o = state.objects.find(x => x.id === drag.userData.id); o.x = drag.position.x; o.y = drag.position.z; drawGhosts();
   });
   renderer.domElement.addEventListener('pointerup', () => {
     if (!drag) return; const o = state.objects.find(x => x.id === drag.userData.id);
-    let best = null, bd = 5; for (const [k, s] of Object.entries(state.slots || {})) { const d = Math.hypot(s.x - o.x, s.y - o.y); if (d < bd) { bd = d; best = k; } }
+    const bowlSlot = state.objects.find(x => x.type === 'bowl')?.slot;
+    let best = null, bd = Infinity; for (const [k, s] of Object.entries(state.slots || {})) { if (k === bowlSlot && opts.target === bowlSlot) continue; const d = Math.hypot(s.x - o.x, s.y - o.y); if (d < bd) { bd = d; best = k; } }
     if (best) { o.x = state.slots[best].x; o.y = state.slots[best].y; drag.position.x = o.x; drag.position.z = o.y; }
     o.slot = best; drag = null; controls.enabled = true; el.style.cursor = ''; drawGhosts();
     opts.onChange?.(JSON.parse(JSON.stringify(state)));
@@ -142,6 +143,7 @@ export function mount(el, layout, opts = {}) {
     raf = requestAnimationFrame(loop); const now = performance.now();
     drops = drops.filter(d => { const t = Math.min(1, Math.max(0, (now - d.t0) / 650)); const e = 1 - Math.pow(1 - t, 3); d.m.position.y = reduce ? d.y0 : d.y0 + 28 * (1 - e); return t < 1; });
     controls.update(); renderer.render(scene, camera);
+    for (const l of labels) { const v = l.p.clone().project(camera); l.el.style.transform = `translate(-50%,0) translate(${(v.x + 1) / 2 * W()}px, ${(1 - v.y) / 2 * H()}px)`; }
   })();
 
   return {

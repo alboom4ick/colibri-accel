@@ -128,12 +128,18 @@ pre{font-family:var(--mono);color:var(--mute);border:1px solid var(--line)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="/static/scene3d.js"></script>
 <style>
-.scene3d{position:relative;width:100%;aspect-ratio:16/10;min-height:300px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1730 0%,#130a17 70%);border:1px solid var(--line)}
+.scene3d{position:relative;width:100%;max-width:760px;margin-inline:auto;aspect-ratio:16/9;max-height:380px;min-height:240px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#2a1730 0%,#130a17 70%);border:1px solid var(--line)}
 .scene3d canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
-.scene-ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
+.slottags{position:absolute;inset:0;pointer-events:none}.slotlbl{position:absolute;left:0;top:0;font:500 12px Inter,sans-serif;color:var(--ink);background:rgba(19,10,23,.72);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.scene-ctl{justify-content:center;display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
 .scene-ctl label{display:flex;align-items:center;gap:8px;color:var(--ink)}
 .scene-ctl input[type=range]{accent-color:var(--rose);width:140px}
 .scene-ctl input[type=checkbox]{accent-color:var(--rose);width:18px;height:18px}
+</style>
+<style>
+.sop{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--deep);border:1px solid var(--line)}
+.sopsteps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sopsteps span{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -193,14 +199,14 @@ function vTask(){
     <dt>Variation</dt><dd>${esc(sp.variation)}</dd></dl>
     <label for="rule" style="margin-top:12px">Success rule (the judge checks this)<textarea id="rule">${esc(sp.success_rule)}</textarea></label>`
     : `<div class="muted">The spec preview appears here.</div>`}</div></div>
-  ${sp?.layout ? `<div class="card" style="margin-top:16px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>Scene, placed by Nemotron</h3><span class="small muted">Drag the cube or bowl; they snap to the arm's taught positions. Pink ghosts show where each trial starts.</span></div>
+  ${sp?.layout ? `<div class="card" style="margin-top:16px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3>Scene, placed by Nemotron</h3><span class="small muted">Drag the cube: it snaps to a position the arm was taught. The bowl is fixed by the kit. Pink ghosts show where each trial starts.</span></div>
     <div class="scene3d" id="scene3d" style="margin-top:10px"></div>
     <div class="scene-ctl"><label for="rnd"><input type="checkbox" id="rnd" ${sp.layout.random?.on?'checked':''}> Randomise cube start each trial</label>
     <label for="rad">Spread <input type="range" id="rad" min="1" max="6" step="0.5" value="${sp.layout.random?.radius||4}"> <output id="radv">±${sp.layout.random?.radius||4} cm</output></label></div></div>` : ''}
   <div class="bar"><button class="btn" id="back">Back</button><button class="btn p" id="next" ${sp?'':'disabled'}>Continue</button></div>`;
   if (sp?.layout) {
     const mountScene=()=>{ const el=$('#scene3d'); if(!el||!window.BenchScene) return; S.sceneCtl?.dispose?.();
-      S.sceneCtl=window.BenchScene.mount(el,{...sp.layout,random:{...sp.layout.random,trials:S.trials}},{onChange:l=>{ S.spec.layout=l;
+      S.sceneCtl=window.BenchScene.mount(el,{...sp.layout,random:{...sp.layout.random,trials:S.trials}},{target:sp.target_slot,onChange:l=>{ S.spec.layout=l;
         const c=l.objects.find(o=>o.type==='cube'); if(c?.slot && c.slot!==S.spec.target_slot) S.spec.start_slot=c.slot; }}); };
     if (window.BenchScene) mountScene(); else window.addEventListener('benchscene-ready', mountScene, {once:true});
     const upd=()=>{ $('#radv').textContent='±'+$('#rad').value+' cm'; S.sceneCtl?.setRandom({on:$('#rnd').checked,radius:+$('#rad').value}); };
@@ -322,13 +328,15 @@ function vLive(){
       c.innerHTML = live ? `<img src="/api/camera/top.jpg?t=${Date.now()}" alt="Live top camera" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'none',textContent:'Camera not reachable'}))"><div class="ov"><span class="tag live">LIVE</span><span class="tag">top camera</span></div>`
         : `<div class="none">Simulated station<br><span class="small">Start the station agent next to the arm to see the live camera.</span></div>`; };
     draw(); camTimer=setInterval(draw, 900); }
-  $('#pipe').innerHTML=['Set up','Run','Judge','Reset','Operator'].map((n,i)=>`<span class="${r.stage===STAGES[i]?'on':''}">${n}</span>`).join('');
+  const stg = r.stage==='sop' ? 'judge' : r.stage;
+  $('#pipe').innerHTML=['Set up','Run','Judge','Reset','Operator'].map((n,i)=>`<span class="${stg===STAGES[i]?'on':''}">${n}</span>`).join('');
   const [lo,hi]=wilson(k,d);
   $('#score').innerHTML=`<span class="big">${k}/${d}</span><span class="muted">trial ${r.current||0} of ${r.n}${d?` · likely true rate ${Math.round(lo*100)}–${Math.round(hi*100)}%`:''}</span>`;
   $('#trials').innerHTML=r.trials.slice().reverse().map(t=>{const v=t.verdict;
     return `<li class="${t.status!=='done'?'cur':''}"><b>#${t.i}</b><span class="${v?(v.success?'ok':'bad'):''}">${v?(v.success?'✓':'✗'):'…'}</span>
     <div>${v?esc(v.reason):`<span class="muted">${esc(t.status)}…</span>`}
-    ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}</div></li>`;}).join('');
+    ${v?`<div class="small muted">${esc(v.by)}${v.latency?' · '+v.latency+' s':''} · confidence ${Math.round(v.confidence*100)}%${t.reset?` · reset: ${esc(t.reset.by)}`:''}</div>`:''}
+    ${t.status==='sop'?'<div class="small muted">SOP review of the failed trial…</div>':''}${sopHTML(t.sop)}</div></li>`;}).join('');
   $('#opbox').innerHTML = wo ? `<div class="op"><h3>Operator: trial ${wo.trial} needs a reset</h3>
     <div class="small" style="margin-top:4px">Judge: ${esc(wo.reason)}</div>
     <div class="bar"><button class="btn p" data-src="A3">Return cube from beside bowl</button><button class="btn" data-src="A2">Return cube from bowl</button></div>
@@ -342,14 +350,19 @@ function vReport(){
   <div class="two" style="margin-top:16px"><div class="card">
     <div class="score"><span class="big">${s.n?Math.round(s.k/s.n*100):0}%</span><span>${s.k} of ${s.n} trials succeeded<br><span class="muted">likely true rate ${Math.round((s.lo||0)*100)}–${Math.round((s.hi||0)*100)}%</span></span></div>
     <p style="margin:14px 0 0">${esc(s.headline)}</p><div class="by" style="margin-top:6px">failure analysis: ${esc(s.by)}${s.latency?' · '+s.latency+' s':''}</div></div>
-  <div class="card"><h3>Failure modes</h3><div class="modes">${(s.failure_modes||[]).map(m=>`<div><b>${esc(m.name)}</b> <span class="muted small">trials ${esc((m.trials||[]).join(', '))}</span><div class="small">${esc(m.explanation)}</div></div>`).join('')||'<div class="muted">None.</div>'}</div>
+  <div class="card"><h3>Failure modes</h3><div class="modes">${(s.failure_modes||[]).map(m=>`<div><b>${esc(m.name)}</b> <span class="muted small">trials ${esc((m.trials||[]).join(', '))}</span>${m.sop_step?`<div class="small bad">SOP step: ${esc(m.sop_step)}</div>`:''}<div class="small">${esc(m.explanation)}</div></div>`).join('')||'<div class="muted">None.</div>'}</div>
     <h3 style="margin-top:14px">Next step</h3><div class="small">${esc(s.recommendation)}</div></div></div>
   <h3 style="margin-top:22px">Every trial</h3><div class="thumbs">${r.trials.map(t=>{const v=t.verdict||{};
     return `<div class="thumb">${(t.frames||[]).includes('top')?`<img src="/api/runs/${esc(r.id)}/frame/${t.i}/top.jpg" alt="Trial ${t.i} final frame">`:'<div class="ph"></div>'}
-    <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}</div></div>`;}).join('')}</div>
+    <div><b class="${v.success?'ok':'bad'}">#${t.i} ${v.success?'✓':'✗'}</b> ${esc(v.reason)}${sopHTML(t.sop)}</div></div>`;}).join('')}</div>
   <div class="bar"><button class="btn p" id="again">New run</button></div>`;
   $('#again').onclick=()=>{S.run=null; go('Robot');};
 }
+
+function sopHTML(o){ if(!o) return '';
+  return `<div class="sop"><div class="small"><b class="bad">SOP: failed at step (${esc(o.failed_step)})</b> ${esc((o.failed_step_label||'').replace(/^\(\d+\)\s*/,''))}</div>
+  <div class="sopsteps">${(o.steps||[]).map(x=>`<span class="${x.ok?'ok':'bad'}" title="${esc(x.label)}">${x.ok?'✓':'✗'} ${x.n}</span>`).join('')}</div>
+  <div class="small muted">NVIDIA SOP monitoring check · ${esc(o.by)}${o.latency?' · '+o.latency+' s':''}${o.misordered_detected?.length?' · out of order: '+o.misordered_detected.join(', '):''}</div></div>`; }
 
 function wilson(k,n,z=1.96){ if(!n) return [0,0]; const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return [Math.max(0,c-h),Math.min(1,c+h)]; }
 

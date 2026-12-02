@@ -16,6 +16,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+import sop_review
 
 ROOT = Path(__file__).parent
 for _env in (ROOT / ".env", ROOT.parent / ".env", ROOT.parent.parent / ".env"):   # simple .env loader, never logs values
@@ -259,6 +260,13 @@ def execute(run):
         if rng.random() > FAIL_RATE: act = ("place", t)
         elif BESIDE in slots and rng.random() < 0.6: act = ("drop", BESIDE)
         else: act = ("miss", None)
+        seq, done_ev = [], threading.Event()      # sample the top camera during the trial for the SOP review
+        def sampler():
+            while live and not done_ev.is_set() and len(seq) < 40:
+                b = snap("top")
+                if b: seq.append(b)
+                done_ev.wait(0.7)
+        threading.Thread(target=sampler, daemon=True).start()
         try:
             if act[0] == "miss":
                 if live: station("POST", "/home", timeout=60)
@@ -266,17 +274,51 @@ def execute(run):
             else: pick_place(live, s, act[1])
         except Exception as e:
             tr["error"] = f"station: {e}"
+        done_ev.set()
         set_stage(run, tr, "judge")
         frames = {c: snap(c) for c in ("top", "wrist")} if live else {}
         FRAMES[(run["id"], i)] = frames
         tr["frames"] = [c for c, b in frames.items() if b]
         tr["verdict"] = judge(spec, frames, act)
+        if not tr["verdict"]["success"]:
+            set_stage(run, tr, "sop")
+            tr["sop"] = sop_check_trial(spec, seq + [b for b in [frames.get("top")] if b], act, tr["verdict"])
         set_stage(run, tr, "reset")
         do_reset(run, tr, live, tr["verdict"], s, t)
         tr["status"] = "done"; tr["secs"] = round(time.time() - tr["t0"], 1)
     run["stage"] = "report"
     run["summary"] = summarize(run)
     run["stage"] = "done"; run["done"] = True
+
+
+def sop_check_trial(spec, seq, act, verdict=None):
+    """Failed trial -> SOP review (NVIDIA SOP monitoring blueprint format), frames labelled by Nemotron VL."""
+    sop = sop_review.sop_actions(spec, SLOT_DESC)
+    pick = [seq[round(j * (len(seq) - 1) / 7)] for j in range(8)] if len(seq) >= 8 else seq
+    out = {"by": "mock", "actions": sop["actions"]}
+    observed = None
+    if nemotron_on() and CFG["vl"] and pick:
+        content = [{"type": "text", "text": sop_review.user_prompt(sop, len(pick))}] + [
+            {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b).decode()}} for b in pick]
+        try:
+            txt, lat, _ = nb([{"role": "system", "content": sop_review.SYSTEM}, {"role": "user", "content": content}], CFG["vl"], 1500)
+            labels = parse_json(txt).get("labels") or []
+            observed = [n for n in (sop_review.number(l) for l in labels) if n]
+            out.update(by="nemotron", model=CFG["vl"], latency=lat, frames=len(pick), labels=observed)
+        except Exception as e:
+            out["note"] = f"nemotron error: {str(e)[:120]}"
+    if observed is None: observed = sop_review.mock_observed(act[0] if act else "")
+    out.update(sop_review.check(sop, observed))
+    if verdict and not verdict.get("success") and out["failed_step"] is None:
+        # every step was seen, but the judge says the outcome is wrong: the final placing step failed its outcome check
+        last = max(st["n"] for st in out["steps"]) if out["steps"] else 5
+        place = 5 if any(st["n"] == 5 for st in out["steps"]) else last
+        for st in out["steps"]:
+            if st["n"] == place: st["ok"] = False
+        lbl = next((a for a in sop["actions"] if a.startswith(f"({place})")), "")
+        out.update(failed_step=place, failed_step_label=lbl, missing_detected=[place], cycle_completed=False,
+                   outcome_note=f"step observed, but the judge found the outcome wrong: {verdict.get('reason', '')}")
+    return out
 
 
 def do_reset(run, tr, live, v, s, t):
@@ -302,13 +344,15 @@ def summarize(run):
     trs = [x for x in run["trials"] if x.get("verdict")]
     n = len(trs); k = sum(1 for x in trs if x["verdict"]["success"])
     lo, hi = wilson(k, n)
-    fails = [{"trial": x["i"], "reason": x["verdict"]["reason"], "cube_location": x["verdict"]["cube_location"]} for x in trs if not x["verdict"]["success"]]
+    fails = [{"trial": x["i"], "reason": x["verdict"]["reason"], "cube_location": x["verdict"]["cube_location"],
+              "sop_failed_step": (x.get("sop") or {}).get("failed_step_label"),
+              "sop_missing": (x.get("sop") or {}).get("missing_detected")} for x in trs if not x["verdict"]["success"]]
     out = {"k": k, "n": n, "lo": lo, "hi": hi, "failures": fails}
     if fails and nemotron_on() and CFG["txt"]:
         prompt = (f"Robot test: {run['spec'].get('name')}, model {run['model']}, {k}/{n} trials succeeded.\n"
-                  f"Failed trials with the judge's reasons: {json.dumps(fails)}\n"
+                  f"Failed trials with the judge's reasons and the SOP step where each failed: {json.dumps(fails)}\n"
                   "Group the failures into failure modes. Return JSON: {\"headline\": one sentence, "
-                  "\"failure_modes\": [{\"name\": short, \"trials\": [ints], \"explanation\": one sentence}], "
+                  "\"failure_modes\": [{\"name\": short, \"trials\": [ints], \"sop_step\": the SOP step label where it fails, \"explanation\": one sentence}], "
                   "\"recommendation\": one concrete next step for the model's developers (e.g. what data to collect)}")
         try:
             txt, lat, _ = nb([{"role": "system", "content": "You are a robotics evaluation analyst. Be specific and brief. JSON only."},
